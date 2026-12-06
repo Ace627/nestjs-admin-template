@@ -17,7 +17,7 @@ export class JobProcessor extends WorkerHost {
     super()
   }
 
-  /** 只负责执行任务，调度日志统一由 onCompleted/onFailed 事件记录，保证一次执行只产生一条日志 */
+  /** 执行任务并把方法返回值作为执行信息（返回值由 BullMQ 存入 job.returnvalue），调度日志统一由 onCompleted/onFailed 记录 */
   public async process(job: Job<JobEntity>) {
     try {
       const task = job.data
@@ -25,15 +25,16 @@ export class JobProcessor extends WorkerHost {
       const { serviceName, funName, argumentsArray } = await this.jobService.analysisInvokeTarget(task)
       const service = this.getServiceInstance(serviceName)
       if (task.concurrent === CommonConstant.STATUS_NORMAL) {
-        // 允许并发：不等待执行完成，失败时主动标记任务失败，由 onFailed 统一记日志
+        // 允许并发：不等待执行完成，失败时主动标记任务失败，由 onFailed 统一记日志；
+        // 完成事件先于实际执行结束触发，拿不到方法返回值，日志信息只能兜底「执行成功」
         service[funName](...argumentsArray).catch((error: unknown) => {
           const errorMessage = error instanceof Error ? error.message : '执行定时任务失败'
           this.logger.error(`执行定时任务 ${task.invokeTarget} 失败：${errorMessage}`)
           job.moveToFailed(new Error(errorMessage), job.token || '', true)
         })
       } else {
-        // 禁止并发：等待执行完成，失败向上抛出，由 onFailed 统一记日志
-        await service[funName](...argumentsArray)
+        // 禁止并发：等待执行完成并返回结果（交由 BullMQ 存 job.returnvalue），失败向上抛出，由 onFailed 统一记日志
+        return await service[funName](...argumentsArray)
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : '执行定时任务失败'
@@ -44,7 +45,10 @@ export class JobProcessor extends WorkerHost {
 
   @OnWorkerEvent(BullConstant.JOB_COMPLETED)
   async onCompleted(job: Job<JobEntity>) {
-    await this.createJobLog(job.data, CommonConstant.STATUS_NORMAL, '执行成功')
+    // 任务方法返回字符串时记录真实执行信息，返回值缺失或非字符串时兜底「执行成功」
+    const result: unknown = job.returnvalue
+    const resultMessage = typeof result === 'string' ? result.trim().slice(0, 500) : ''
+    await this.createJobLog(job.data, CommonConstant.STATUS_NORMAL, resultMessage || '执行成功')
   }
 
   @OnWorkerEvent(BullConstant.JOB_FAILED)
