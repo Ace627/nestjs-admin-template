@@ -63,16 +63,25 @@ export class JobProcessor extends WorkerHost {
     return this.moduleRef.get(serviceClass, { strict: false })
   }
 
-  /** 写入任务调度日志 */
+  /**
+   * 写入任务调度日志
+   * - job_message 是 varchar(500)，失败时 error.message 可能带上整段命令 stderr，必须截断，否则 ER_DATA_TOO_LONG
+   * - 写日志本身失败只在控制台告警：该方法在 BullMQ 事件回调里执行，抛出去会让整个进程退出，导致服务不可用
+   */
   private async createJobLog(data: JobEntity, status: string, jobMessage: string = '执行成功') {
-    const jobLog = new JobLogEntity()
-    jobLog.jobId = data.id
-    jobLog.jobName = data.jobName
-    jobLog.jobGroup = data.jobGroup
-    jobLog.invokeTarget = data.invokeTarget
-    jobLog.jobMessage = jobMessage
-    jobLog.status = status
-    jobLog.createTime = formatTime()
-    await this.jobService.createJobLog(jobLog)
+    try {
+      const jobLog = new JobLogEntity()
+      jobLog.jobId = data.id
+      jobLog.jobName = data.jobName
+      jobLog.jobGroup = data.jobGroup
+      jobLog.invokeTarget = data.invokeTarget
+      jobLog.jobMessage = jobMessage
+      jobLog.status = status
+      jobLog.createTime = formatTime()
+      await this.jobService.createJobLog(jobLog)
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error)
+      this.logger.error(`写入任务调度日志失败（${data.invokeTarget}）：${message}`)
+    }
   }
 }
