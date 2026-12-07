@@ -118,9 +118,6 @@ export class UpdateProfileDto {
   nickname: string
 
   @IsOptional()
-  realname: string
-
-  @IsOptional()
   phone: string
 
   @IsOptional()

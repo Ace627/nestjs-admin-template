@@ -92,7 +92,7 @@ export class UserController {
 
   /** 修改用户个人资料 */
   @Put('profile/update')
-  @Operlog({ title: '用户管理', businessType: BusinessType.UPDATE })
+  @Operlog({ title: '个人中心', businessType: BusinessType.UPDATE })
   public updateProfile(@CurrentUser('userId') userId: string, @Body() updateDto: UpdateProfileDto) {
     return this.userService.updateProfile(userId, updateDto)
   }
