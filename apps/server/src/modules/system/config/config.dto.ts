@@ -1,7 +1,6 @@
-import { PaginationDto } from '@/common'
+import { CommonConstant, IsOptionalCustom, PaginationDto } from '@/common'
 import { PartialType } from '@nestjs/mapped-types'
-import { IsIn, IsNotEmpty, IsOptional, Length, Matches } from 'class-validator'
-import { CommonConstant } from '@/common'
+import { IsIn, IsNotEmpty, Length, Matches } from 'class-validator'
 
 export class CreateConfigDto {
   @IsNotEmpty({ message: '参数名称不能为空' })
@@ -17,11 +16,11 @@ export class CreateConfigDto {
   @Length(0, 500, { message: '参数键值长度不能超过 500 个字符' })
   configValue: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsIn([CommonConstant.CONFIG_TYPE_BUILTIN, CommonConstant.CONFIG_TYPE_CUSTOM], { message: '系统内置取值不合法' })
   configType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(0, 200, { message: '备注长度不能超过 200 个字符' })
   remark: string
 }
@@ -32,12 +31,12 @@ export class UpdateConfigDto extends PartialType(CreateConfigDto) {
 }
 
 export class QueryConfigDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   configName: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   configKey: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   configType: string
 }

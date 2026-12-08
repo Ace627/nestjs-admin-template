@@ -1,46 +1,46 @@
-import { PaginationDto } from '@/common'
-import { IsOptional, IsString } from 'class-validator'
+import { IsOptionalCustom, PaginationDto } from '@/common'
+import { IsString } from 'class-validator'
 
 export class QueryLoginlogDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   ip: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   username: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   location: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   status: string
 }
 
 export class QueryOperlogDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   ip: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   title: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   username: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   location: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   businessType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   status: string
 }

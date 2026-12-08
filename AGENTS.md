@@ -122,6 +122,7 @@ node scripts/build-server-image.mjs   # 产物 dist/nest-admin-template-server.t
 - 控制器只做参数绑定 + 装饰器，**直接 return 业务数据**，响应包装由 `ResponseTransformInterceptor` 完成（`{ code: 200, message, data, requestId, timestamp, duration }`），禁止手写 `AjaxResult`。
 - 业务错误一律 `throw new BusinessException('提示语', code?)`，不要 `res.status().json()`。
 - DTO 用 `class-validator` + `class-transformer`（`@Type(() => Number)`），中文 `message`；命名 `CreateXxxDto`、`UpdateXxxDto extends PartialType(CreateXxxDto)`、`QueryXxxDto extends PaginationDto`，动作型 `ChangeXxxStatusDto`。
+- 可选字段一律用 `@IsOptionalCustom()`（从 `@/common` 导入），不要用原生 `@IsOptional()`：原生只跳过 `null`/`undefined`，前端清空字段传 `''` 会命中 `@Length(1, n)`、`@Matches` 并报错；`@IsOptionalCustom()` 把空串视为「未传」，同时归一为 `undefined`，使插入走列默认值、更新不覆盖原值。数字字段保持 `@IsOptional()` + `@Type(() => Number)`（`''` 会先被转成 `0`，套 `@IsOptionalCustom()` 无效）。
 - 新接口标配：查询 `@RequirePermissions(['system:xxx:query'])`；写操作再加 `@Operlog({ title: 'xx管理', businessType: BusinessType.INSERT })`；取当前用户统一用 `@CurrentUser('userId')`；只有登录/验证码等才 `@Public()`。
 - 分页：入参 `@Query(PaginationPipe) queryParams: QueryXxxDto`（`pageNo/pageSize/skip/take`），返回 `{ total, records }`。
 - Redis：注入 `RedisService`，key 前缀统一在 `src/common/constant/redis.constant.ts` 的 `RedisConstant` 中新增；增删改后主动 `del`，按前缀批量用 `scan(prefix + ':*')` 再删，禁止 `keys`。

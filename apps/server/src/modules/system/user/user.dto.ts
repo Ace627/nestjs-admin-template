@@ -1,4 +1,4 @@
-import { PaginationDto } from '@/common'
+import { IsOptionalCustom, PaginationDto } from '@/common'
 import { Exclude } from 'class-transformer'
 import { PartialType, PickType } from '@nestjs/mapped-types'
 import { IsArray, IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator'
@@ -20,28 +20,28 @@ export class CreateUserDto {
   @IsString()
   deptId: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   nickname: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   realname: string
 
   @IsOptional()
   age: number
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   email: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   phone: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   gender: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   remark: string
 }
 
@@ -79,23 +79,23 @@ export class ImportUserDto {
 }
 
 export class QueryUserDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   username: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   nickname: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   email: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   phone: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 
   /** 归属部门ID（过滤该部门及其全部子孙部门） */
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   deptId: string
 }
@@ -114,23 +114,23 @@ export class UpdateUserPwdDto {
 export class ResetUserPwdDto extends PickType(CreateUserDto, ['username', 'password']) {}
 
 export class UpdateProfileDto {
-  @IsOptional()
+  @IsOptionalCustom()
   nickname: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   phone: string
 
   @IsOptional()
   age: number
 
-  @IsOptional()
+  @IsOptionalCustom()
   email: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   gender: string
 
   /** 用户头像（相对路径 uploads/哈希.后缀） */
-  @IsOptional()
+  @IsOptionalCustom()
   @Matches(/^uploads\/[\w-]+\.(jpe?g|png|webp|gif)$/, { message: '头像地址不合法' })
   avatar: string
 }

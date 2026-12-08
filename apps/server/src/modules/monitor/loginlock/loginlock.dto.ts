@@ -1,5 +1,5 @@
-import { PaginationDto } from '@/common'
-import { IsNotEmpty, IsOptional } from 'class-validator'
+import { IsOptionalCustom, PaginationDto } from '@/common'
+import { IsNotEmpty } from 'class-validator'
 
 export class UnlockDto {
   @IsNotEmpty({ message: '参数 $property 不可为空' })
@@ -10,9 +10,9 @@ export class UnlockDto {
 }
 
 export class QueryLoginLockDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   username: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   ip: string
 }

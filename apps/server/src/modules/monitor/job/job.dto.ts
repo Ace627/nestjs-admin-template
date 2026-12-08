@@ -1,6 +1,6 @@
 import { PickType } from '@nestjs/mapped-types'
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator'
-import { PaginationDto } from '@/common'
+import { IsNotEmpty, IsString } from 'class-validator'
+import { IsOptionalCustom, PaginationDto } from '@/common'
 
 export class CreateJobDto {
   @IsNotEmpty({ message: '任务名称不能为空' })
@@ -12,23 +12,23 @@ export class CreateJobDto {
   @IsNotEmpty({ message: '执行表达式不能为空' })
   cronExpression: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   jobGroup: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   misfirePolicy: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   concurrent: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   status: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   remark: string
 }
@@ -52,15 +52,15 @@ export class RunJobDto {
 }
 
 export class QueryJobDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   jobName: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   jobGroup: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   status: string
 }
@@ -71,15 +71,15 @@ export class AnalysisInvokeTargetDto {
 }
 
 export class QueryJobLogDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   jobName: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   jobGroup: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   status: string
 }

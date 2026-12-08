@@ -1,5 +1,5 @@
 import { DataScopeType } from '@/common'
-import { PaginationDto } from '@/common'
+import { IsOptionalCustom, PaginationDto } from '@/common'
 import { PartialType } from '@nestjs/mapped-types'
 import { Type } from 'class-transformer'
 import { ArrayNotEmpty, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator'
@@ -20,11 +20,11 @@ export class CreateRoleDto {
   @IsInt({ message: '角色排序必须是整数' })
   roleSort: number
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Matches(/^[01]$/, { message: '状态取值仅限 0 或 1' })
   status: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   @Length(1, 200, { message: '备注长度须在 1~200 之间' })
   remark: string
@@ -37,15 +37,15 @@ export class UpdateRoleDto extends PartialType(CreateRoleDto) {
 }
 
 export class QueryRoleDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   roleName: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @IsString()
   roleCode: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Matches(/^[01]$/, { message: '状态取值仅限 0 或 1' })
   status: string
 }

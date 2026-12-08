@@ -1,12 +1,12 @@
-import { PaginationDto } from '@/common'
+import { IsOptionalCustom, PaginationDto } from '@/common'
 import { PartialType } from '@nestjs/mapped-types'
-import { IsHexadecimal, IsInt, IsNotEmpty, IsOptional, Length, Min } from 'class-validator'
+import { IsHexadecimal, IsInt, IsNotEmpty, Length, Min } from 'class-validator'
 
 /* ----------------------------- 目录管理 ----------------------------- */
 
 export class CreateFolderDto {
   /** 父目录 ID（0 表示根节点） */
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(1, 36, { message: '父目录 ID 长度须在 1 到 36 个字符之间' })
   parentId: string
 
@@ -48,10 +48,10 @@ export class MoveFileDto {
 
 export class QueryFileDto extends PaginationDto {
   /** 目录 ID（0 表示根节点） */
-  @IsOptional()
+  @IsOptionalCustom()
   parentId: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   fileName: string
 }
 
@@ -59,7 +59,7 @@ export class QueryFileDto extends PaginationDto {
 
 export class RegisterFileDto {
   /** 父目录 ID（0 表示根节点） */
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(1, 36, { message: '父目录 ID 长度须在 1 到 36 个字符之间' })
   parentId: string
 
@@ -77,7 +77,7 @@ export class RegisterFileDto {
   @Min(1, { message: '文件大小必须大于 0' })
   fileSize: number
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(0, 100, { message: 'MIME 类型长度不能超过 100 个字符' })
   mimeType: string
 }
@@ -85,6 +85,6 @@ export class RegisterFileDto {
 /* ----------------------------- 回收站 ----------------------------- */
 
 export class RecycleQueryDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   fileName: string
 }

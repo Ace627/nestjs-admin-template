@@ -1,4 +1,4 @@
-import { PaginationDto } from '@/common'
+import { IsOptionalCustom, PaginationDto } from '@/common'
 import { Exclude } from 'class-transformer'
 import { PartialType } from '@nestjs/mapped-types'
 import { IsInt, IsNotEmpty, IsOptional, Length, Matches } from 'class-validator'
@@ -15,10 +15,10 @@ export class CreateDictTypeDto {
   @Length(0, 100, { message: '字典类型长度不能超过 100 个字符' })
   dictType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(0, 200, { message: '备注长度不能超过 200 个字符' })
   remark: string
 }
@@ -30,13 +30,13 @@ export class UpdateDictTypeDto extends PartialType(CreateDictTypeDto) {
 }
 
 export class QueryDictTypeDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   dictName: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   dictType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 }
 
@@ -59,14 +59,14 @@ export class CreateDictDataDto {
   @Length(0, 100, { message: '字典类型长度不能超过 100 个字符' })
   dictType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(0, 64, { message: '回显样式长度不能超过 64 个字符' })
   listClass: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   @Length(0, 200, { message: '备注长度不能超过 200 个字符' })
   remark: string
 }
@@ -81,12 +81,12 @@ export class UpdateDictDataDto extends PartialType(CreateDictDataDto) {
 }
 
 export class QueryDictDataDto extends PaginationDto {
-  @IsOptional()
+  @IsOptionalCustom()
   dictLabel: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   dictType: string
 
-  @IsOptional()
+  @IsOptionalCustom()
   status: string
 }
