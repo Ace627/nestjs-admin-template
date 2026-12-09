@@ -1,0 +1,10 @@
+html.dark {
+  .el-image-viewer__wrapper .el-image-viewer__btn,
+  .el-image-viewer__wrapper .el-image-viewer__actions {
+    opacity: 1;
+    background-color: #383d46;
+  }
+  .el-image-viewer__wrapper .el-image-viewer__btn:hover {
+    background-color: #474d57;
+  }
+}

@@ -41,10 +41,10 @@
           <el-input v-model.trim="form.configKey" placeholder="字母开头，仅含字母、数字、点与下划线" :disabled="isBuiltin && isEdit" />
         </el-form-item>
         <el-form-item label="参数键值" prop="configValue">
-          <el-input v-model.trim="form.configValue" placeholder="请输入参数键值" />
+          <el-input type="textarea" :rows="4" v-model.trim="form.configValue" placeholder="请输入参数键值" />
         </el-form-item>
         <el-form-item label="系统内置" prop="configType">
-          <el-radio-group v-model="form.configType" :disabled="isBuiltin && isEdit">
+          <el-radio-group v-model="form.configType">
             <el-radio value="Y">内置</el-radio>
             <el-radio value="N">非内置</el-radio>
           </el-radio-group>

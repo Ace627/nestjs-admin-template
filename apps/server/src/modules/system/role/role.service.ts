@@ -54,18 +54,21 @@ export class RoleService {
     return '修改成功'
   }
 
-  /** 批量删除角色（系统管理员角色禁止删除） */
+  /** 批量删除角色（系统管理员角色禁止删除；已分配用户的角色禁止删除） */
   public async delete(ids: string[]) {
     const roleList = await this.roleRepository.findBy({ id: In(ids) })
     if (roleList.length !== new Set(ids).size) throw new BusinessException('角色不存在')
     if (roleList.some((role) => role.roleCode === RbacConstant.SUPER_ROLE_CODE)) throw new BusinessException('系统管理员角色禁止删除')
+    await this.assertRoleUnassigned(roleList)
 
-    // 清理用户-角色、角色-菜单中间表残留
-    await this.dataSource.createQueryBuilder().delete().from('sys_user_role').where('role_id IN (:...ids)', { ids }).execute()
-    await this.dataSource.createQueryBuilder().delete().from('sys_role_menu').where('role_id IN (:...ids)', { ids }).execute()
-    await this.roleRepository.delete(ids)
-    // 角色已删：权限缓存覆盖为空数组并带 TTL（持有该角色的存量会话不触发 403，键随 TTL 自然消亡，无孤儿键）；
-    // 数据范围缓存直接删除（拦截器对缺失键 fail-closed 按 1=0 处理）
+    // 主表与三张关联表在同一事务内物理删除；sys_role_dept 无外键约束，必须显式清理，否则只留孤儿行
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(RoleDeptEntity, { roleId: In(ids) })
+      await manager.createQueryBuilder().delete().from('sys_user_role').where('role_id IN (:...ids)', { ids }).execute()
+      await manager.createQueryBuilder().delete().from('sys_role_menu').where('role_id IN (:...ids)', { ids }).execute()
+      await manager.delete(RoleEntity, { id: In(ids) })
+    })
+    // 角色已删：权限缓存覆盖为空数组并带 TTL（为防止残留会话在无绑定情况下仍持有旧权限）；数据范围缓存直接删除
     await Promise.all(ids.map((roleId) => this.redisService.setex(`${RedisConstant.ROLE_PERMISSIONS}:${roleId}`, this.expiresIn, '[]')))
     await this.redisService.del(...ids.map((roleId) => `${RedisConstant.ROLE_DATA_SCOPE}:${roleId}`))
     return '删除成功'
@@ -165,6 +168,25 @@ export class RoleService {
     const cache: AuthType.RoleScopeCache = { dataScope: role.dataScope, deptIds: roleDepts.map((item) => item.deptId) }
     await this.redisService.set(cacheKey, JSON.stringify(cache), 'EX', this.expiresIn)
     return cache
+  }
+
+  /** 校验角色是否已分配给用户；已分配则拒绝删除，避免用户被静默解绑后失去权限 */
+  private async assertRoleUnassigned(roleList: RoleEntity[]): Promise<void> {
+    const rows = await this.dataSource
+      .createQueryBuilder()
+      .select('user_role.role_id', 'roleId')
+      .addSelect('COUNT(*)', 'userCount')
+      .from('sys_user_role', 'user_role')
+      .where('user_role.role_id IN (:...roleIds)', { roleIds: roleList.map((role) => role.id) })
+      .groupBy('user_role.role_id')
+      .getRawMany<{ roleId: string; userCount: string }>()
+    if (!rows.length) return
+    const countMap = new Map(rows.map((row) => [row.roleId, Number(row.userCount)]))
+    const detail = roleList
+      .filter((role) => countMap.has(role.id))
+      .map((role) => `${role.roleName}（${countMap.get(role.id)} 个用户）`)
+      .join('、')
+    throw new BusinessException(`角色已分配用户，请先在用户管理中解除分配：${detail}`)
   }
 
   /** 按角色 ID 反查持有者并清 user:roles 缓存，使停用/改码立即对守卫生效 */
