@@ -77,13 +77,12 @@ const menuTypeOptions = [
   { label: '按钮', value: 'F' },
 ]
 
-/** 菜单类型标签（内嵌/外链是 menuType=C 的两种外部地址形态，靠 path 与 target 区分） */
+/** 菜单类型标签（外部链接是 menuType=C 且路由地址为 http(s) 的形态，靠 path 识别） */
 type MenuTypeTagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
 function resolveMenuTypeTag(row: Menu.MenuItem): { label: string; type: MenuTypeTagType } {
   if (row.menuType === 'M') return { label: '目录', type: 'primary' }
   if (row.menuType === 'F') return { label: '按钮', type: 'warning' }
-  if (!isHttpUrl(row.path)) return { label: '菜单', type: 'success' }
-  return row.target === '2' ? { label: '外链', type: 'danger' } : { label: '内嵌', type: 'info' }
+  return isHttpUrl(row.path) ? { label: '外链', type: 'danger' } : { label: '菜单', type: 'success' }
 }
 
 const { sys_normal_disable, sys_menu_visible } = useDict('sys_normal_disable', 'sys_menu_visible')

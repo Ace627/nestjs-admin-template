@@ -226,9 +226,9 @@ const myMenuList = computed<{ title: string; icon?: string; path: string; link?:
   return menuList
 })
 
-/** 入口跳转（与侧边栏/菜单搜索一致：外链 target=2 新标签直达原地址，其余当前页跳转） */
+/** 入口跳转（与侧边栏/菜单搜索一致：打开方式为新标签页时开新窗口，外链直达原地址，站内路由按解析后的完整地址打开） */
 function handleNavigate(path: string, entry?: { link?: string; target?: string }) {
-  if (entry?.link && entry.target === '2') return window.open(entry.link, '_blank', 'noopener')
+  if (entry?.target === '2') return window.open(entry.link ?? router.resolve(path).href, '_blank', 'noopener')
   router.push(path)
 }
 

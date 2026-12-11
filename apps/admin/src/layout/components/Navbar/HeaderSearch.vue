@@ -128,11 +128,11 @@ function handleEnter() {
   if (item) handleChange(item)
 }
 
-/** 选中跳转（与侧边栏点击逻辑一致：外链 target=2 新标签直达原地址，其余当前页跳转） */
+/** 选中跳转（与侧边栏点击逻辑一致：打开方式为新标签页时开新窗口，外链直达原地址，站内路由按解析后的完整地址打开） */
 function handleChange(item: SearchItem) {
   if (item.isGroup) return
   visible.value = false
-  if (item.link && item.target === '2') return window.open(item.link, '_blank', 'noopener')
+  if (item.target === '2') return window.open(item.link ?? router.resolve(item.path).href, '_blank', 'noopener')
   router.push(item.path)
 }
 

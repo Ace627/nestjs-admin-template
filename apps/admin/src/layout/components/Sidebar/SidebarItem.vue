@@ -77,10 +77,10 @@ function normalizePath(path: string): string {
   return path ? path.replace(/\/+/g, '/').replace(/\/$/, '') : path
 }
 
-/** 处理菜单项点击事件（外链 target=2 新标签直达外链原地址，其余一律当前页跳转） */
+/** 处理菜单项点击事件（打开方式为新标签页时开新窗口：外链直达原地址，站内路由按解析后的完整地址打开） */
 function handleMenuItemClick(item: OneChild) {
   const path: string = resolvePath(item.path)
-  if (item.meta?.link && item.meta.target === '2') return window.open(item.meta?.link, '_blank', 'noopener')
+  if (item.meta?.target === '2') return window.open(item.meta?.link ?? router.resolve(path).href, '_blank', 'noopener')
   router.push(path)
 }
 </script>

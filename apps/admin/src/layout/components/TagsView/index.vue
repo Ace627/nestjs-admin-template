@@ -48,7 +48,7 @@
       </li>
       <li @click="closeOthersTags">
         <SvgIcon name="CloseOther" size="1.2em" class="mr-4px" />
-        <span>关闭其它</span>
+        <span>关闭其他</span>
       </li>
       <li @click="closeAllTags(activeTag)">
         <SvgIcon name="Clear" size="1.2em" class="mr-4px" />

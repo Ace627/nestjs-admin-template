@@ -53,12 +53,12 @@ export class MenuService {
     this.checkPathByMenuType(targetType, targetPath)
     if (targetType === MenuType.BUTTON) await this.checkPermissionExists(updateDto.permission, id)
     else await this.checkPathExists(targetPath, id)
-    // 类型语义变更时校验子级：菜单/内嵌/外链无子路由出口（按钮也不能挂在外链下），按钮本身是叶子节点
+    // 类型语义变更时校验子级：菜单/外部链接无子路由出口（按钮也不能挂在外链下），按钮本身是叶子节点
     const needChildCheck =
       (targetType === MenuType.MENU && (entity.menuType !== MenuType.MENU || (!isHttpUrl(entity.path ?? '') && isHttpUrl(targetPath)))) || (targetType === MenuType.BUTTON && entity.menuType !== MenuType.BUTTON)
     if (needChildCheck && (await this.menuRepository.existsBy({ parentId: Equal(id) }))) {
       if (targetType === MenuType.BUTTON) throw new BusinessException('存在子菜单，无法改为按钮')
-      throw new BusinessException(isHttpUrl(targetPath) ? '存在子菜单，无法改为内嵌/外链' : '存在子菜单，无法改为菜单')
+      throw new BusinessException(isHttpUrl(targetPath) ? '存在子菜单，无法改为外部链接' : '存在子菜单，无法改为菜单')
     }
 
     Object.assign(entity, updateDto, { parentId: targetParentId })
@@ -228,14 +228,17 @@ export class MenuService {
     if (menuType === MenuType.MENU) {
       entity.permission = null
     }
-    // 外链菜单不存组件路径；内链菜单无「新标签页」打开方式，固定当前页
+    // 外部链接不存组件路径
     if (isHttpUrl(entity.path ?? '')) entity.component = null
-    else entity.target = '1'
+    // 打开方式仅菜单类型可配置，目录/按钮固定当前页
+    if (menuType !== MenuType.MENU) entity.target = '1'
+    // 外部链接的新标签页不产生应用内路由，缓存无意义
+    if (isHttpUrl(entity.path ?? '') && entity.target === '2') entity.isCache = CommonConstant.STATUS_DISABLE
   }
 
   /**
    * 校验菜单类型与路由地址的匹配关系（防止绕过前端直接调接口写入脏数据）
-   * 目录只能是站内路由；内嵌/外链靠「菜单（C）+ http(s) 地址」表达；mailto/tel 等协议会被前端当 iframe 渲染成空白页
+   * 目录只能是站内路由；外部链接靠「菜单（C）+ http(s) 地址」表达；mailto/tel 等协议会被前端当 iframe 渲染成空白页
    * @param menuType 目标菜单类型
    * @param path 目标路由地址
    */
@@ -264,10 +267,10 @@ export class MenuService {
     if (await queryBuilder.getExists()) throw new BusinessException(`按钮权限 ${permission} 已存在`)
   }
 
-  /** 校验上级菜单类型（菜单 C 下不能挂子级；内嵌/外链下不能挂子级；按钮必须挂目录或普通菜单下） */
+  /** 校验上级菜单类型（菜单 C 下不能挂子级；外部链接下不能挂子级；按钮必须挂目录或普通菜单下） */
   private async checkParentMenuType(parentId: string, menuType: string): Promise<void> {
     const isRoot = parentId === CommonConstant.DEFAULT_PARENT_ID
-    // 按钮权限必须挂在具体目录/菜单下，不能挂在根节点、内嵌或外链上
+    // 按钮权限必须挂在具体目录/菜单下，不能挂在根节点或外部链接上
     if (menuType === MenuType.BUTTON) {
       if (isRoot) throw new BusinessException('按钮必须挂在目录或菜单下')
       const parent = await this.menuRepository.findOneBy({ id: Equal(parentId) })

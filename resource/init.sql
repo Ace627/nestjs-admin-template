@@ -8,7 +8,7 @@
  Target Server Type    : MySQL
  File Encoding         : 65001
 
- Date: 21/11/2026 19:08:01
+ Date: 09/12/2026 15:29:25
  Tables: 12
 */
 
@@ -260,10 +260,9 @@ INSERT INTO `sys_menu` VALUES ('2026-09-04 19:17:49', '2026-09-04 19:17:49', NUL
 INSERT INTO `sys_menu` VALUES ('2026-09-13 21:49:06', '2026-09-16 22:02:52', NULL, 'admin', 'admin', '39a3b5a3-7e03-42dc-aa69-85d998cad25b', '1e0c60bb-d20f-478b-b8a3-2ece6802238e', 'upload', 'example/upload/index', 'C', 'Resource', '大文件上传', '1', NULL, '1', 55, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-04 19:29:39', '2026-09-29 10:52:11', NULL, 'admin', 'admin', '41a045fd-5077-4694-ae65-78e4f7120a7f', '760c23de-73fa-4d69-8d1c-674a235d3799', 'loginlog', 'monitor/loginlog/index', 'C', 'Loginlog', '登录日志', '1', NULL, '1', 8, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-11-18 16:55:11', '2026-11-18 16:55:11', NULL, 'admin', 'admin', '42d4c2e1-7465-4e98-a8df-59b5a350ecf8', '1e0c60bb-d20f-478b-b8a3-2ece6802238e', 'loading', 'example/loading/index', 'C', 'TaiChi', '首屏加载效果', '1', NULL, '1', 5, '0', '1');
-INSERT INTO `sys_menu` VALUES ('2026-09-05 23:39:57', '2026-09-05 23:39:57', NULL, 'admin', 'admin', '43aeefe8-3704-471b-a494-bf0b1c4a6446', '41a045fd-5077-4694-ae65-78e4f7120a7f', NULL, NULL, 'F', NULL, '登录日志导入', '1', 'monitor:loginlog:import', '1', 4, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-05 15:11:14', '2026-09-05 15:52:38', NULL, 'admin', 'admin', '4534a44e-8baa-4ed2-8545-1ae11fde5538', '656742cc-c81b-4d5d-8a33-524469e84cfc', NULL, NULL, 'F', NULL, '缓存删除', '1', 'monitor:cache:delete', '1', 2, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-04 19:15:34', '2026-09-04 19:15:34', NULL, 'admin', 'admin', '4bf51da7-9633-432b-8fab-5f40051dd4eb', '8762a399-1606-496c-98ee-1fed23bcedc7', NULL, NULL, 'F', NULL, '用户查询', '1', 'system:user:query', '1', 1, '0', '1');
-INSERT INTO `sys_menu` VALUES ('2026-09-04 19:31:11', '2026-09-05 23:39:48', NULL, 'admin', 'admin', '5017e6d1-6b6d-4e7e-890c-e8d22fe43dd7', '41a045fd-5077-4694-ae65-78e4f7120a7f', NULL, NULL, 'F', NULL, '登录日志导出', '1', 'monitor:loginlog:export', '1', 5, '0', '1');
+INSERT INTO `sys_menu` VALUES ('2026-09-04 19:31:11', '2026-12-09 15:28:55', NULL, 'admin', 'admin', '5017e6d1-6b6d-4e7e-890c-e8d22fe43dd7', '41a045fd-5077-4694-ae65-78e4f7120a7f', NULL, NULL, 'F', NULL, '登录日志导出', '1', 'monitor:loginlog:export', '1', 4, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-21 21:20:50', '2026-09-21 22:01:11', NULL, 'admin', 'admin', '50795299-dc72-4b65-8a73-9b8f6e5902bd', '760c23de-73fa-4d69-8d1c-674a235d3799', 'loginlock', 'monitor/loginlock/index', 'C', 'LoginLock', '登录锁定', '1', NULL, '1', 6, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-13 21:37:42', '2026-09-13 21:46:29', NULL, 'admin', 'admin', '542222c7-5206-4a44-8386-6abd30376c71', '1e0c60bb-d20f-478b-b8a3-2ece6802238e', 'price', 'example/price/index', 'C', 'Resource', '定价卡片', '1', NULL, '1', 2, '0', '1');
 INSERT INTO `sys_menu` VALUES ('2026-09-13 11:12:10', '2026-09-13 11:12:10', NULL, 'admin', 'admin', '5fa5e798-f1bd-4518-9531-b6e1c442a8af', 'ce940b28-31f7-45f2-b1ce-59af70c2dd58', NULL, NULL, 'F', NULL, '文件编辑', '1', 'system:file:update', '1', 3, '0', '1');
@@ -340,7 +339,7 @@ CREATE TABLE `sys_role` (
 -- ----------------------------
 -- Records of sys_role
 -- ----------------------------
-INSERT INTO `sys_role` VALUES ('2026-09-04 18:58:40', '2026-09-20 22:23:11', NULL, 'admin', 'admin', '0138f9e4-666c-4a0b-8c38-dba80e875774', 'admin', '系统管理员', 1, '1', '1', '超管角色拥有系统全部权限');
+INSERT INTO `sys_role` VALUES ('2026-09-04 18:58:40', '2026-11-24 07:30:38', NULL, 'admin', 'admin', '0138f9e4-666c-4a0b-8c38-dba80e875774', 'admin', '系统管理员', 1, '1', '1', '拥有系统全部权限');
 INSERT INTO `sys_role` VALUES ('2026-09-12 14:17:29', '2026-09-20 22:26:45', NULL, 'admin', 'admin', '5e2db9ff-0913-4b92-91bc-ef329619842a', 'common', '普通用户', 2, '4', '1', '只读角色不含任何写操作权限');
 INSERT INTO `sys_role` VALUES ('2026-09-20 22:18:31', '2026-09-20 22:20:14', NULL, 'admin', 'admin', 'ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', 'monitor', '运维监控员', 3, '4', '1', '负责系统运行监控与日常运维');
 -- ----------------------------
@@ -410,7 +409,6 @@ INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '1ae
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '2894c7f0-dc07-443f-b812-d2f17f600329');
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '34c04ada-5f12-4b47-9859-4cf7d374cb2c');
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '41a045fd-5077-4694-ae65-78e4f7120a7f');
-INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '43aeefe8-3704-471b-a494-bf0b1c4a6446');
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '4534a44e-8baa-4ed2-8545-1ae11fde5538');
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '5017e6d1-6b6d-4e7e-890c-e8d22fe43dd7');
 INSERT INTO `sys_role_menu` VALUES ('ad7cd9c0-e31e-4a9e-9cd8-6c0e40c5658c', '50795299-dc72-4b65-8a73-9b8f6e5902bd');
@@ -468,8 +466,8 @@ CREATE TABLE `sys_user` (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES ('2026-09-21 21:22:21', '2026-09-23 17:06:41', 'admin', 'admin', '30bb5fcd-b6d0-45b4-979c-796a8d993cbf', 'test', '$argon2id$v=19$m=65536,p=4,t=3$XpZEKTRJkkmcDRHO4PpJSQ$QrR0JD1zHei7coSTLXdMeYFM/V77g0f+AHWZdcuDtQI', '13344445555', '测试', '13344445555@163.com', '1', '1', 18, NULL, NULL, NULL, 'bb93a81a-039e-4cc3-a90d-9dce0857dde1', NULL, '测试');
-INSERT INTO `sys_user` VALUES ('2026-08-29 22:01:32', '2026-11-20 14:44:53', 'admin', 'admin', '866b0232-507b-42a4-bdc1-47fc4a83616a', 'admin', '$argon2id$v=19$m=65536,p=4,t=3$9TpqdrZbWIjXxG3RWFla0w$VA9fL3QvLvB6yQxTzic9or9lbKAtq+IMm0CC8X6JhaQ', '16688889999', '天道', 'yunhe@163.com', '1', '1', 18, NULL, '2026-11-20 14:44:53', NULL, 'bb93a81a-039e-4cc3-a90d-9dce0857dde1', '', '超级管理员');
+INSERT INTO `sys_user` VALUES ('2026-09-21 21:22:21', '2026-11-22 12:27:43', 'admin', 'admin', '30bb5fcd-b6d0-45b4-979c-796a8d993cbf', 'test', '$argon2id$v=19$m=65536,p=4,t=3$BBdZ4EA5k1EszoLZJj7unQ$5Bny58xIqkBDz5FCY/qgQyWHRXz1YRKKeEAZdpLi/gg', '13344445555', '测试', '13344445555@163.com', '1', '1', 18, NULL, NULL, NULL, 'bb93a81a-039e-4cc3-a90d-9dce0857dde1', NULL, '测试');
+INSERT INTO `sys_user` VALUES ('2026-08-29 22:01:32', '2026-12-09 15:28:10', 'admin', 'admin', '866b0232-507b-42a4-bdc1-47fc4a83616a', 'admin', '$argon2id$v=19$m=65536,p=4,t=3$9TpqdrZbWIjXxG3RWFla0w$VA9fL3QvLvB6yQxTzic9or9lbKAtq+IMm0CC8X6JhaQ', '16688889999', '天道', 'yunhe@163.com', '1', '1', 18, NULL, '2026-12-09 15:28:10', NULL, 'bb93a81a-039e-4cc3-a90d-9dce0857dde1', '', '超级管理员');
 -- ----------------------------
 -- Table structure for sys_user_role
 -- ----------------------------

@@ -19,7 +19,7 @@ export function isExternal(value: unknown): boolean {
 }
 
 /**
- * 判断链接是否为 http(s) 外部地址（内嵌 iframe 与外链菜单的判定依据）
+ * 判断链接是否为 http(s) 外部地址
  * @param value - 待判断的链接/路径
  * @returns boolean
  */
