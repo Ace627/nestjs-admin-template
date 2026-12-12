@@ -55,6 +55,10 @@ export class CreateMenuDto {
   isCache: string
 
   @IsOptionalCustom()
+  @Matches(/^[01]$/, { message: '布局模式取值仅限 0 或 1' })
+  isLayout: string
+
+  @IsOptionalCustom()
   @Matches(/^[12]$/, { message: '打开方式取值仅限 1 或 2' })
   target: string
 }

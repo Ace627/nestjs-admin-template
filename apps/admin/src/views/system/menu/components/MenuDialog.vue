@@ -65,6 +65,15 @@
           </el-form-item>
         </el-col>
 
+        <el-col :span="12" v-if="form.menuType === 'C' && !isUrlType">
+          <el-form-item label="布局模式" prop="isLayout">
+            <el-radio-group v-model="form.isLayout" @change="handleLayoutChange">
+              <el-radio value="1">带布局</el-radio>
+              <el-radio value="0">无布局</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+
         <el-col :span="12" v-if="form.menuType === 'C'">
           <el-form-item label="打开方式" prop="target">
             <el-radio-group v-model="form.target" @change="handleTargetChange">
@@ -92,7 +101,7 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="12" v-if="form.menuType === 'C' && !(isUrlType && form.target === '2')">
+        <el-col :span="12" v-if="form.menuType === 'C' && form.isLayout !== '0' && !(isUrlType && form.target === '2')">
           <el-form-item label="缓存组件" prop="isCache">
             <el-radio-group v-model="form.isCache">
               <el-radio value="1">缓存</el-radio>
@@ -140,12 +149,12 @@ const isUrlType = computed(() => isHttpUrl(form.value.path ?? ''))
  */
 function handleMenuTypeChange(nextValue: string | number | boolean | undefined) {
   const nextType = nextValue as string
-  // 目录：无组件、无权限标识、无缓存、无打开方式；目录不允许外部链接地址
-  if (nextType === 'M') Object.assign(form.value, { component: '', permission: '', isCache: '0', target: '1', path: isHttpUrl(form.value.path ?? '') ? '' : form.value.path })
+  // 目录：无组件、无权限标识、无缓存、无打开方式、只能带布局；目录不允许外部链接地址
+  if (nextType === 'M') Object.assign(form.value, { component: '', permission: '', isCache: '0', target: '1', isLayout: '1', path: isHttpUrl(form.value.path ?? '') ? '' : form.value.path })
   // 菜单：无权限标识（组件路径与外部链接地址二选一，由是否 http 开头决定）
-  if (nextType === 'C') Object.assign(form.value, { permission: '', target: form.value.target ?? '1' })
-  // 按钮：无图标、无路由、无组件、无缓存
-  if (nextType === 'F') Object.assign(form.value, { icon: '', component: '', path: '', isCache: '0', target: '1' })
+  if (nextType === 'C') Object.assign(form.value, { permission: '', target: form.value.target ?? '1', isLayout: form.value.isLayout ?? '1' })
+  // 按钮：无图标、无路由、无组件、无缓存、只能带布局
+  if (nextType === 'F') Object.assign(form.value, { icon: '', component: '', path: '', isCache: '0', target: '1', isLayout: '1' })
   // 按钮必须挂在具体菜单/目录下：根节点不能作为父级，清空后由 placeholder 提示重新选择；切回其他类型时回落到主类目
   if (nextType === 'F') {
     if (form.value.parentId === '0') form.value.parentId = ''
@@ -158,6 +167,13 @@ function handleMenuTypeChange(nextValue: string | number | boolean | undefined) 
 /** 外部链接的新标签页在应用内不产生路由，缓存组件无意义，切换时关闭 */
 function handleTargetChange(nextValue: string | number | boolean | undefined) {
   if (isUrlType.value && nextValue === '2') form.value.isCache = '0'
+}
+
+/** 无布局页面不经过 Layout，没有 AppMain 的 KeepAlive 容器，缓存组件无意义，切到该模式时关闭 */
+function handleLayoutChange(nextValue: string | number | boolean | undefined) {
+  if (nextValue !== '0') return
+  form.value.isCache = '0'
+  formRef.value?.clearValidate()
 }
 
 const pathPlaceholder = computed(() => (isUrlType.value ? '外部链接地址，需 https:// 开头' : '站内路由如 system/user；外部链接填 https:// 开头地址'))
@@ -200,10 +216,12 @@ async function open(mode: 'create' | 'update', menu?: Menu.MenuItem) {
       visible: '1',
       isCache: '0',
       target: '1',
+      isLayout: '1',
     }
   }
-  // 历史数据可能没有打开方式，回填默认值
+  // 历史数据可能没有打开方式/布局模式，回填默认值
   if (!form.value.target) form.value.target = '1'
+  if (!form.value.isLayout) form.value.isLayout = '1'
 }
 
 /** 加载上级菜单下拉树 */
@@ -237,6 +255,10 @@ async function handleSubmit() {
     await formRef.value?.validate()
     if (form.value.menuType === 'F' && (!form.value.parentId || form.value.parentId === '0')) return TipModal.msgError('按钮必须挂在目录或菜单下')
     if (form.value.menuType === 'M' && isUrlType.value) return TipModal.msgError('目录的路由地址不能是外部链接')
+    if (form.value.menuType === 'C' && form.value.isLayout === '0') {
+      if (isUrlType.value) return TipModal.msgError('无布局页面仅支持站内路由地址')
+      if (!form.value.component) return TipModal.msgError('无布局页面必须填写组件路径')
+    }
     if (form.value.path && /^\d+$/.test(form.value.path)) return TipModal.msgError('路由地址不允许为纯数字')
     // 外部链接不存组件路径；新标签页打开时不产生应用内路由，缓存无意义
     if (isUrlType.value) Object.assign(form.value, { component: '', isCache: form.value.target === '2' ? '0' : form.value.isCache })

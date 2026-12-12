@@ -45,6 +45,9 @@ export class MenuEntity extends BaseEntity {
   @Column({ name: 'is_cache', type: 'char', length: 1, comment: '是否缓存组件', default: CommonConstant.STATUS_DISABLE })
   isCache: string
 
+  @Column({ name: 'is_layout', type: 'char', length: 1, comment: '布局模式（1带布局 0顶级无布局）', default: CommonConstant.STATUS_NORMAL })
+  isLayout: string
+
   @Column({ name: 'target', type: 'char', length: 1, comment: '打开方式（1当前页 2新标签页）', default: '1' })
   target: string
 

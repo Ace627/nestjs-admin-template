@@ -27,6 +27,7 @@ export class MenuService {
     const parentId = createDto.parentId || CommonConstant.DEFAULT_PARENT_ID
     await this.checkParentMenuType(parentId, createDto.menuType)
     this.checkPathByMenuType(createDto.menuType, createDto.path)
+    this.checkLayoutByMenuType(createDto.menuType, createDto.isLayout, createDto.path, createDto.component)
     if (createDto.menuType === MenuType.BUTTON) await this.checkPermissionExists(createDto.permission)
     else await this.checkPathExists(createDto.path)
 
@@ -50,7 +51,10 @@ export class MenuService {
     await this.checkParentMenuType(targetParentId, targetType)
     // 显式区分「未传 path」与「传了 null/空串」：DTO 的 @Transform 会把空串转 null，后者应判为空地址而不是回退旧值
     const targetPath = updateDto.path === undefined ? entity.path : updateDto.path
+    const targetLayout = updateDto.isLayout ?? entity.isLayout
+    const targetComponent = updateDto.component === undefined ? entity.component : updateDto.component
     this.checkPathByMenuType(targetType, targetPath)
+    this.checkLayoutByMenuType(targetType, targetLayout, targetPath, targetComponent)
     if (targetType === MenuType.BUTTON) await this.checkPermissionExists(updateDto.permission, id)
     else await this.checkPathExists(targetPath, id)
     // 类型语义变更时校验子级：菜单/外部链接无子路由出口（按钮也不能挂在外链下），按钮本身是叶子节点
@@ -230,6 +234,10 @@ export class MenuService {
     }
     // 外部链接不存组件路径
     if (isHttpUrl(entity.path ?? '')) entity.component = null
+    // 布局模式仅菜单类型可配置，目录/按钮固定带布局
+    if (menuType !== MenuType.MENU) entity.isLayout = CommonConstant.STATUS_NORMAL
+    // 无布局页面不经过 Layout，没有 AppMain 的 KeepAlive 容器，缓存不生效
+    if (entity.isLayout === '0') entity.isCache = CommonConstant.STATUS_DISABLE
     // 打开方式仅菜单类型可配置，目录/按钮固定当前页
     if (menuType !== MenuType.MENU) entity.target = '1'
     // 外部链接的新标签页不产生应用内路由，缓存无意义
@@ -247,6 +255,21 @@ export class MenuService {
     const trimmedPath = path.trim()
     if (menuType === MenuType.DIRECTORY && isHttpUrl(trimmedPath)) throw new BusinessException('目录的路由地址不能是外部链接')
     if (hasProtocolPrefix(trimmedPath) && !isHttpUrl(trimmedPath)) throw new BusinessException('路由地址仅支持 http(s) 开头的外部链接')
+  }
+
+  /**
+   * 校验布局模式与菜单类型、路由地址的匹配关系
+   * 无布局页面（与登录页同形态）只能是站内组件页：外部链接已有独立的打开方式，不需要再用无布局承载
+   * @param menuType 目标菜单类型
+   * @param isLayout 布局模式（1 带布局 / 0 无布局）
+   * @param path 目标路由地址
+   * @param component 目标组件路径
+   */
+  private checkLayoutByMenuType(menuType: string, isLayout: string | undefined, path?: string | null, component?: string | null): void {
+    if (isLayout !== '0') return
+    if (menuType !== MenuType.MENU) throw new BusinessException('只有菜单类型可以配置无布局')
+    if (!path || isHttpUrl(path)) throw new BusinessException('无布局页面仅支持站内路由地址')
+    if (!component) throw new BusinessException('无布局页面必须填写组件路径')
   }
 
   /** 校验路由 path 唯一（排除指定 ID） */

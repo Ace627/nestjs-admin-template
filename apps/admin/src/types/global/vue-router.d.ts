@@ -20,5 +20,7 @@ declare module 'vue-router' {
     link?: string
     /** 打开方式（1 当前页 / 2 新标签页） */
     target?: string
+    /** 布局模式（blank 表示无布局页，注册为根级路由，不经过 Layout） */
+    layout?: 'blank'
   }
 }

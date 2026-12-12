@@ -9,6 +9,7 @@ import { MenuService } from './menu.service'
 interface MenuServiceInternals {
   cleanFields: (entity: MenuEntity, menuType: string) => void
   checkPathByMenuType: (menuType: string, path?: string | null) => void
+  checkLayoutByMenuType: (menuType: string, isLayout: string | undefined, path?: string | null, component?: string | null) => void
 }
 
 /** 两个待测方法均为纯内存校验，不触达构造依赖，传空桩即可 */
@@ -25,6 +26,7 @@ function createMenuEntity(overrides: Partial<MenuEntity> = {}): MenuEntity {
     permission: 'system:user:query',
     isCache: CommonConstant.STATUS_NORMAL,
     target: '1',
+    isLayout: CommonConstant.STATUS_NORMAL,
     ...overrides,
   })
 }
@@ -84,6 +86,54 @@ describe('MenuService.cleanFields', () => {
     expect(entity.component).toBeNull()
     expect(entity.target).toBe('1')
     expect(entity.isCache).toBe(CommonConstant.STATUS_NORMAL)
+  })
+})
+
+describe('MenuService.cleanFields 布局模式', () => {
+  it('无布局菜单：保留打开方式，强制关闭缓存', () => {
+    const entity = createMenuEntity({ isLayout: '0', isCache: CommonConstant.STATUS_NORMAL })
+    createService().cleanFields(entity, MenuType.MENU)
+
+    expect(entity.isLayout).toBe('0')
+    expect(entity.isCache).toBe(CommonConstant.STATUS_DISABLE)
+  })
+
+  it('目录与按钮固定带布局', () => {
+    const directoryEntity = createMenuEntity({ isLayout: '0' })
+    createService().cleanFields(directoryEntity, MenuType.DIRECTORY)
+    expect(directoryEntity.isLayout).toBe(CommonConstant.STATUS_NORMAL)
+
+    const buttonEntity = createMenuEntity({ isLayout: '0' })
+    createService().cleanFields(buttonEntity, MenuType.BUTTON)
+    expect(buttonEntity.isLayout).toBe(CommonConstant.STATUS_NORMAL)
+  })
+})
+
+describe('MenuService.checkLayoutByMenuType', () => {
+  it('带布局或未传布局模式时放行', () => {
+    const service = createService()
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '1', 'system/user', 'system/user/index')).not.toThrow()
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, undefined, undefined, undefined)).not.toThrow()
+    expect(() => service.checkLayoutByMenuType(MenuType.DIRECTORY, '1', 'system', undefined)).not.toThrow()
+  })
+
+  it('非菜单类型配置无布局时拒绝', () => {
+    const service = createService()
+    expect(() => service.checkLayoutByMenuType(MenuType.DIRECTORY, '0', 'system', 'system/index')).toThrow('只有菜单类型可以配置无布局')
+    expect(() => service.checkLayoutByMenuType(MenuType.BUTTON, '0', 'system:user:create', undefined)).toThrow('只有菜单类型可以配置无布局')
+  })
+
+  it('无布局页面填外部链接或空地址时拒绝', () => {
+    const service = createService()
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '0', 'https://example.com', 'system/user/index')).toThrow('无布局页面仅支持站内路由地址')
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '0', '', 'system/user/index')).toThrow('无布局页面仅支持站内路由地址')
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '0', 'system/user', 'system/user/index')).not.toThrow()
+  })
+
+  it('无布局页面缺组件路径时拒绝', () => {
+    const service = createService()
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '0', 'system/user', undefined)).toThrow('无布局页面必须填写组件路径')
+    expect(() => service.checkLayoutByMenuType(MenuType.MENU, '0', 'system/user', null)).toThrow('无布局页面必须填写组件路径')
   })
 })
 

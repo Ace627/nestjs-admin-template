@@ -1,4 +1,5 @@
 import { router } from '.'
+import { splitBlankRoutes } from './router.helper'
 import { RouterConstant } from './router.constant'
 import { getAccessToken, toBoolean } from '@/utils'
 import type { RouteLocationNormalized } from 'vue-router'
@@ -32,8 +33,10 @@ export async function globalRouterBeforeGuard(to: RouteLocationNormalized, from:
     // 未获取用户信息 → 拉取信息并生成动态路由
     await userStore.getInfo()
     await permissionStore.getRoutes()
-    // 添加动态路由
-    for (const route of permissionStore.dynamicRouteList) router.addRoute(LAYOUT_NAME, route)
+    // 添加动态路由：布局路由挂到 Layout 下；无布局页从菜单树中摘出后注册为根级（与 login 同层）
+    const { layoutRoutes, blankRoutes } = splitBlankRoutes(permissionStore.dynamicRouteList)
+    for (const route of layoutRoutes) router.addRoute(LAYOUT_NAME, route)
+    for (const route of blankRoutes) router.addRoute(route)
     // 动态路由添加后，重新导航到目标路由（replace: true 避免历史记录）
     return { ...to, replace: true }
   } catch (error: unknown) {
