@@ -55,7 +55,7 @@
 
         <el-col :span="12" v-if="form.menuType !== 'F'">
           <el-form-item label="路由地址" prop="path">
-            <el-input v-model.trim="form.path" :placeholder="pathPlaceholder" maxlength="200" />
+            <el-input v-model.trim="form.path" placeholder="站内路由或 https:// 地址" maxlength="200" />
           </el-form-item>
         </el-col>
 
@@ -176,7 +176,6 @@ function handleLayoutChange(nextValue: string | number | boolean | undefined) {
   formRef.value?.clearValidate()
 }
 
-const pathPlaceholder = computed(() => (isUrlType.value ? '外部链接地址，需 https:// 开头' : '站内路由如 system/user；外部链接填 https:// 开头地址'))
 /** 上级菜单占位文案（按钮必须挂在具体菜单/目录下，根节点不可用） */
 const parentPlaceholder = computed(() => (form.value.menuType === 'F' ? '按钮须选择具体菜单或目录' : '不选则挂载到根节点'))
 /** 上级菜单下拉树（排除按钮与停用，根节点为「主类目」） */
