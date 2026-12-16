@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false" width="480px">
+  <el-dialog v-model="visible" :title="dialogTitle" width="480px" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="目录名称" prop="fileName">
         <el-input v-model.trim="form.fileName" placeholder="请输入目录名称" maxlength="255" @keyup.enter="handleSubmit" />

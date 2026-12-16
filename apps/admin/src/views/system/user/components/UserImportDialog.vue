@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="导入用户" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" title="导入用户" :width="dialogWidth" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" :label-position="appStore.isMobile ? 'top' : 'right'" :label-width="appStore.isMobile ? undefined : '100px'">
       <el-row :gutter="16">
         <el-col :span="appStore.isMobile ? 24 : 12">

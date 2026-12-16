@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" :title="dialogTitle" :width="dialogWidth" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="字典名称" prop="dictName">
         <el-input v-model.trim="form.dictName" placeholder="请输入字典名称" />

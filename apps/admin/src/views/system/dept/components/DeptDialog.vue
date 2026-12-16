@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" :title="dialogTitle" :width="dialogWidth" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
       <el-row :gutter="16">
         <el-col :span="24" v-if="!isRootDept">

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="Cron 表达式生成器" :width="dialogWidth" append-to-body destroy-on-close :close-on-click-modal="false">
+  <el-dialog v-model="visible" title="Cron 表达式生成器" :width="dialogWidth" append-to-body destroy-on-close draggable>
     <Crontab v-model:cron="cron" />
     <div class="preview">
       <div class="preview-title">

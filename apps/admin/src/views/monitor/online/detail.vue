@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="在线会话详情" :width="dialogWidth">
+  <el-dialog v-model="visible" title="在线会话详情" :width="dialogWidth" draggable>
     <el-descriptions v-loading="loading" :column="descriptionsColumn" border>
       <el-descriptions-item label="用户名">{{ sessionDetail.username }}</el-descriptions-item>
       <el-descriptions-item label="姓名">{{ sessionDetail.realname || '-' }}</el-descriptions-item>

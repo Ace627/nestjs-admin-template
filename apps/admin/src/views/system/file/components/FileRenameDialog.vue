@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="重命名文件" :close-on-click-modal="false" width="480px">
+  <el-dialog v-model="visible" title="重命名文件" width="480px" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="文件名称" prop="baseName">
         <el-input v-model.trim="form.baseName" placeholder="请输入文件名" :maxlength="255 - fileExt.length" @keyup.enter="handleSubmit">

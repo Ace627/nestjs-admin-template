@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" :title="dialogTitle" :width="dialogWidth" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="角色编码" prop="roleCode">
         <el-input v-model.trim="form.roleCode" placeholder="字母开头，2~20 位字母、数字与下划线" :disabled="isEdit" />

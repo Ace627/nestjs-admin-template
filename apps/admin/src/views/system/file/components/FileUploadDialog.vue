@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     title="上传文件"
-    :close-on-click-modal="false"
+    draggable
     :show-close="!isUploading"
     :close-on-press-escape="!isUploading"
     :before-close="handleBeforeClose"

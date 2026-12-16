@@ -6,7 +6,7 @@
       </span>
     </ProTooltip>
 
-    <el-dialog v-model="visible" width="600px" :show-close="false" class="header-search__dialog" @opened="inputRef?.focus()" @closed="handleClosed">
+    <el-dialog v-model="visible" width="600px" :show-close="false" class="header-search__dialog" draggable @opened="inputRef?.focus()" @closed="handleClosed">
       <el-input ref="inputRef" v-model.trim="keyword" placeholder="搜索菜单 支持标题或路径" clearable @keydown.up.prevent="handleNavigate(-1)" @keydown.down.prevent="handleNavigate(1)" @keydown.enter.prevent="handleEnter" />
 
       <el-scrollbar max-height="400px" class="header-search__list">

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="分配数据权限" width="600px" :close-on-click-modal="false" destroy-on-close>
+  <el-dialog v-model="visible" title="分配数据权限" width="600px" destroy-on-close draggable>
     <el-form label-width="90px">
       <el-form-item label="角色名称">
         <el-input :model-value="role?.roleName" disabled />

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="操作日志详情" align-center :width="dialogWidth">
+  <el-dialog v-model="visible" title="操作日志详情" align-center :width="dialogWidth" draggable>
     <el-descriptions :column="descriptionsColumn" border>
       <el-descriptions-item label="日志编号">{{ operInfo.id }}</el-descriptions-item>
       <el-descriptions-item label="系统模块">{{ operInfo.title }}</el-descriptions-item>

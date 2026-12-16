@@ -32,7 +32,7 @@
 
     <ProPagination :total v-model:current-page="queryParams.pageNo" v-model:page-size="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog v-model="visible" :title="dialogTitle" :close-on-click-modal="false" :width="dialogWidth">
+    <el-dialog v-model="visible" :title="dialogTitle" :width="dialogWidth" draggable>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="参数名称" prop="configName">
           <el-input v-model.trim="form.configName" placeholder="请输入参数名称" />

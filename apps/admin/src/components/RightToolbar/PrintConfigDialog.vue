@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="dialogVisible" width="640px" align-center :append-to-body="true" class="print-config-dialog" @open="resetPrintForm">
+  <el-dialog v-model="dialogVisible" width="640px" align-center :append-to-body="true" class="print-config-dialog" draggable @open="resetPrintForm">
     <template #header>
       <div class="print-dialog-header">
         <div class="print-dialog-header-icon"><SvgIcon name="Print" /></div>

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="移动到" :close-on-click-modal="false" width="420px">
+  <el-dialog v-model="visible" title="移动到" width="420px" draggable>
     <el-tree
       ref="treeRef"
       class="max-h-320px overflow-auto"

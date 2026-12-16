@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="重置密码" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" title="重置密码" :width="dialogWidth" draggable>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="用户账号" prop="username">
         <el-input :model-value="form.username" disabled />

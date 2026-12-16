@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="修改头像" :close-on-click-modal="false" :width="dialogWidth" append-to-body @opened="handleOpened" @close="handleClose">
+  <el-dialog v-model="visible" title="修改头像" :width="dialogWidth" append-to-body draggable @opened="handleOpened" @close="handleClose">
     <el-row :gutter="16">
       <el-col :md="12" :xs="24">
         <div class="cropper-area">

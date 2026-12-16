@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="任务日志明细" :close-on-click-modal="false" :width="dialogWidth">
+  <el-dialog v-model="visible" title="任务日志明细" :width="dialogWidth" draggable>
     <el-row>
       <el-col :span="2" class="label">任务名称</el-col>
       <el-col :span="4" class="value">{{ jobLogInfo.jobName }}</el-col>

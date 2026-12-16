@@ -1,5 +1,16 @@
 .el-table {
-  .cell .el-link + .el-link {
-    margin-left: 6px;
+  .cell {
+    /* 解决下拉菜单跟 el-link 不垂直对齐 */
+    .el-dropdown {
+      line-height: inherit;
+      vertical-align: middle;
+    }
+
+    /* 操作列操作按钮的间距 */
+    .el-dropdown,
+    .el-dropdown + .el-dropdown,
+    .el-link + .el-link {
+      margin-left: 6px;
+    }
   }
 }

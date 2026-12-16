@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="登录日志详情" :width="dialogWidth">
+  <el-dialog v-model="visible" title="登录日志详情" :width="dialogWidth" draggable>
     <el-descriptions :column="descriptionsColumn" border>
       <el-descriptions-item label="访问编号">{{ loginInfo.id }}</el-descriptions-item>
       <el-descriptions-item label="用户名称">{{ loginInfo.username }}</el-descriptions-item>
