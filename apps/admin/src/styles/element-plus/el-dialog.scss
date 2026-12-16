@@ -1,4 +1,52 @@
-.el-dialog {
+html .el-dialog {
+  --el-dialog-border-radius: 8px;
+  overflow: hidden;
+
+  &__header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    margin-top: calc(-1 * (var(--el-dialog-padding-primary)));
+    margin-left: calc(-1 * (var(--el-dialog-padding-primary)));
+    margin-right: calc(-2 * (var(--el-dialog-padding-primary)));
+    margin-bottom: var(--el-dialog-padding-primary);
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: var(--el-dialog-padding-primary);
+    background-color: var(--el-color-info-light-8);
+    border-bottom: 1px solid var(--el-border-color-darker);
+    overflow: hidden;
+    .el-dialog__title {
+      line-height: 1;
+      font-size: var(--el-font-size-base);
+      letter-spacing: 1px;
+    }
+    .el-dialog__headerbtn {
+      position: static;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: auto;
+      height: 100%;
+      padding: 0 8px;
+      font-size: var(--el-font-size-large);
+      transition: all var(--el-transition-duration);
+      &:hover {
+        background-color: var(--el-color-danger);
+        .el-icon {
+          color: #fff;
+          font-weight: bold;
+        }
+      }
+    }
+    &.show-close {
+      padding-right: var(--el-dialog-padding-primary);
+    }
+  }
+
   // 弹框表单的标签样式
   .el-form-item__label {
     font-weight: bold;
