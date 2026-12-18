@@ -74,7 +74,7 @@ export class UserService {
 
   /** 编辑用户（同步角色关联；按变更字段精准失效缓存，普通字段不踢下线） */
   public async update(updateDto: UpdateUserDto, ds?: DataScopeCondition) {
-    const { id, phone, email, roleIds, deptId, status } = updateDto
+    const { id, phone, email, roleIds, status } = updateDto
     await this.assertInScope([id], ds)
     const entity = await this.userRepository.findOne({ where: { id: Equal(id) }, relations: { roles: true } })
     if (!entity) throw new BusinessException('数据不存在或无权访问')
@@ -88,8 +88,6 @@ export class UserService {
         .map((role) => role.id)
         .sort()
         .join() !== [...roleIds].sort().join()
-    const deptChanged = !!deptId && deptId !== entity.deptId
-
     if (roleIds) entity.roles = await this.roleRepository.findBy({ id: In(roleIds) })
     Object.assign(entity, updateDto)
     await this.userRepository.save(entity)
@@ -97,7 +95,6 @@ export class UserService {
     const invalidationTasks: Promise<unknown>[] = []
     if (statusChangedToDisabled) invalidationTasks.push(this.revokeUserSessions(id))
     if (rolesChanged) invalidationTasks.push(this.redisService.del(`${RedisConstant.ADMIN_USER_ROLES}:${id}`))
-    if (deptChanged) invalidationTasks.push(this.redisService.del(`${RedisConstant.ADMIN_USER_DEPTS}:${id}`))
     await Promise.all(invalidationTasks)
     return '更新成功'
   }
@@ -349,20 +346,11 @@ export class UserService {
     return cache
   }
 
-  /**
-   * 读取用户可见部门缓存（归属部门，数据权限拦截器消费）
-   * 缓存缺失时回源重建
-   */
+  /** 读取用户可见部门（用户主部门 ID，直接查库，不做缓存；数据权限拦截器消费） */
   public async getVisibleDeptIds(userId: string): Promise<string[] | null> {
-    const cacheKey = `${RedisConstant.ADMIN_USER_DEPTS}:${userId}`
-    const jsonStr = await this.redisService.get(cacheKey)
-    if (jsonStr) return JSON.parse(jsonStr) as string[]
-
     const user = await this.userRepository.findOne({ where: { id: Equal(userId) }, select: { id: true, deptId: true } })
     if (!user) return null
-    const deptIds = [user.deptId].filter((id) => id && id !== CommonConstant.DEFAULT_PARENT_ID)
-    await this.redisService.set(cacheKey, JSON.stringify(deptIds))
-    return deptIds
+    return [user.deptId].filter((id) => id && id !== CommonConstant.DEFAULT_PARENT_ID)
   }
 
   /** 获取用户仓库 */
@@ -414,14 +402,14 @@ export class UserService {
     return await this.userRepository.existsBy(where)
   }
 
-  /** 吊销用户全部会话（access/refresh token / 在线状态）；角色与部门缓存由字段级变更单独失效 */
+  /** 吊销用户全部会话（access/refresh token / 在线状态）；角色缓存由字段级变更单独失效 */
   private async revokeUserSessions(userId: string) {
     const patterns = [`${RedisConstant.ACCESS_TOKEN_KEY}:${userId}:*`, `${RedisConstant.REFRESH_TOKEN_KEY}:${userId}:*`, `${RedisConstant.ADMIN_USER_ONLINE_KEY}:${userId}:*`]
     const keys = (await Promise.all(patterns.map((pattern) => this.redisService.scan(pattern)))).flat()
     if (keys.length) await this.redisService.del(...keys)
   }
 
-  /** 清除用户级缓存（access/refresh token / 在线状态 / 角色 / 可见部门） */
+  /** 清除用户级缓存（access/refresh token / 在线状态 / 角色） */
   private async cleanUserRelatedCache(userId: string) {
     if (!userId?.trim()) return
     const patterns = [
@@ -429,7 +417,6 @@ export class UserService {
       `${RedisConstant.REFRESH_TOKEN_KEY}:${userId}:*`,
       `${RedisConstant.ADMIN_USER_ONLINE_KEY}:${userId}:*`,
       `${RedisConstant.ADMIN_USER_ROLES}:${userId}`,
-      `${RedisConstant.ADMIN_USER_DEPTS}:${userId}`,
     ]
     const keys = (await Promise.all(patterns.map((pattern) => this.redisService.scan(pattern)))).flat()
     if (!keys.length) return

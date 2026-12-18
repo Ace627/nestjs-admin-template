@@ -6,7 +6,7 @@ import { BusinessException, RedisConstant } from '@/common'
 export class CacheService {
   constructor(private readonly redisService: RedisService) {}
 
-  /** 缓存分类白名单：仅暴露可运维缓存；user:roles/user:depts/sys:role:* 等会话衍生键刻意不暴露（清除即破坏登录态） */
+  /** 缓存分类白名单：仅暴露可运维缓存；user:roles/sys:role:* 等会话衍生键刻意不暴露（清除即破坏登录态） */
   private readonly caches = [
     { prefix: RedisConstant.CAPTCHA_KEY, remark: '验证码' },
     { prefix: RedisConstant.ACCESS_TOKEN_KEY, remark: '用户令牌' },

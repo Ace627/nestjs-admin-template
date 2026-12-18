@@ -72,7 +72,7 @@ export class AuthService {
     }
   }
 
-  /** 获取登录用户信息（每次调用都重建角色/部门缓存与角色级权限缓存，权限变更刷新即生效） */
+  /** 获取登录用户信息（每次调用都重建角色缓存与角色级权限/数据范围缓存，权限变更刷新即生效） */
   public async getInfo(userId: string) {
     // 1. 重建鉴权缓存并取用户与角色
     const { user, activeRoles, permissions } = await this.warmAuthCaches(userId)
@@ -155,8 +155,8 @@ export class AuthService {
   }
 
   /**
-   * 重建鉴权体系依赖的全部缓存（getInfo 与 refreshToken 共用；角色为空时照常返回，由调用方决定如何拒绝）
-   * 权限缓存每次强制回源重算并覆盖写回（force），新增菜单/按钮后刷新页面或刷新令牌即生效（守卫高频读仍走缓存）
+   * 重建鉴权体系依赖的用户/角色级缓存（getInfo 与 refreshToken 共用；角色为空时照常返回，由调用方决定如何拒绝）
+   * 权限与数据范围缓存每次强制回源重算并覆盖写回（force），新增菜单/按钮或角色数据范围变更后刷新页面或刷新令牌即生效（守卫高频读仍走缓存）
    */
   private async warmAuthCaches(userId: string) {
     // 1. 查询用户信息（含角色关联）
@@ -164,19 +164,16 @@ export class AuthService {
     const activeRoles = (user.roles ?? []).filter((role) => role.status === CommonConstant.STATUS_NORMAL)
     const adminRole = activeRoles.find((role) => role.roleCode === RbacConstant.SUPER_ROLE_CODE)
 
-    // 2. 用户级缓存（角色 + 可见部门；角色守卫与权限守卫读前者，数据权限拦截器读后者）
-    await Promise.all([
-      this.redisService.set(`${RedisConstant.ADMIN_USER_ROLES}:${userId}`, JSON.stringify(activeRoles.map((role) => ({ id: role.id, roleCode: role.roleCode }))), 'EX', this.expiresIn),
-      this.userService.getVisibleDeptIds(userId),
-    ])
+    // 2. 用户级角色缓存（角色守卫与权限守卫读取；可见部门不再缓存，由数据权限拦截器直接查库）
+    await this.redisService.set(`${RedisConstant.ADMIN_USER_ROLES}:${userId}`, JSON.stringify(activeRoles.map((role) => ({ id: role.id, roleCode: role.roleCode }))), 'EX', this.expiresIn)
 
     // 3. 角色级权限缓存：超管读全量权限（内容为菜单表全部启用按钮权限串，权限守卫依赖此缓存做严格匹配），普通用户按角色聚合
     const permissions = adminRole
       ? await this.menuService.getPermsCacheByRoleId(adminRole.id, true, true)
       : [...new Set((await Promise.all(activeRoles.map((role) => this.menuService.getPermsCacheByRoleId(role.id, false, true)))).flat())]
 
-    // 4. 预热角色数据范围缓存（数据权限拦截器只读缓存，缺失时 fail-closed 按 1=0 查空；超管不再短路，同样需要预热）
-    await Promise.all(activeRoles.map((role) => this.roleService.getRoleScopeCache(role.id)))
+    // 4. 强制重建角色数据范围缓存（数据权限拦截器只读缓存，缺失时 fail-closed 按 1=0 查空；超管不再短路，同样需要预热）
+    await Promise.all(activeRoles.map((role) => this.roleService.getRoleScopeCache(role.id, true)))
 
     return { user, activeRoles, permissions }
   }

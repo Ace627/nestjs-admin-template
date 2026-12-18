@@ -40,12 +40,6 @@ export const RedisConstant = {
   DICTTYPE_KEY: 'system:dict',
 
   /**
-   * 用户归属部门缓存 Key 前缀
-   * 拼接用户 ID 形成唯一缓存 Key，格式为「user:depts:userId」，缓存用户主部门 ID（数据权限拦截器消费）
-   */
-  ADMIN_USER_DEPTS: 'user:depts',
-
-  /**
    * 角色权限标识缓存 Key 前缀（角色级）
    * 拼接角色 ID 形成唯一缓存 Key，格式为「sys:role:perms:roleId」，缓存该角色全部按钮权限标识
    * @note 角色级缓存：失效点极少（仅角色授权/菜单变更），避免按用户反查失效

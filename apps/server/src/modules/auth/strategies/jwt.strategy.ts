@@ -42,7 +42,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       this.redisService.expire(`${RedisConstant.ACCESS_TOKEN_KEY}:${userId}:${uuid}`, this.expiresIn),
       this.redisService.expire(`${RedisConstant.ADMIN_USER_ONLINE_KEY}:${userId}:${uuid}`, this.expiresIn),
       this.redisService.expire(`${RedisConstant.ADMIN_USER_ROLES}:${userId}`, this.expiresIn),
-      this.redisService.expire(`${RedisConstant.ADMIN_USER_DEPTS}:${userId}`, this.expiresIn),
     ]).catch((error: unknown) => {
       const errMsg = error instanceof Error ? error.message : '未知错误'
       this.logger.warn(`Token 续期失败（不影响本次请求）: ${errMsg}`)

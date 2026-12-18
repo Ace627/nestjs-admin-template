@@ -3,6 +3,7 @@ import type { AuthType } from '@/types'
 import { RedisService } from '@/shared/redis.service'
 import { DeptService } from '@/modules/system/dept/dept.service'
 import { RoleService } from '@/modules/system/role/role.service'
+import { UserService } from '@/modules/system/user/user.service'
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common'
 import { concat, Observable } from 'rxjs'
 import { CommonConstant, DataScopeCondition, DataScopeOptionsResolved, DataScopeType, DecoratorConstant, RedisConstant } from '@/common'
@@ -26,6 +27,7 @@ export class DataScopeInterceptor implements NestInterceptor {
     private readonly redisService: RedisService,
     private readonly deptService: DeptService,
     private readonly roleService: RoleService,
+    private readonly userService: UserService,
   ) {}
 
   public intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
@@ -62,7 +64,7 @@ export class DataScopeInterceptor implements NestInterceptor {
     const parts: string[] = []
     const params: Record<string, unknown> = {}
     let index = 0
-    // 用户可见部门：多角色惰性复用，仅遇到部门档位时回源一次，避免循环内重复读 Redis
+    // 用户可见部门：多角色惰性复用，仅遇到部门档位时查库一次，避免循环内重复查询
     let userDepts: string[] | null | undefined
 
     for (const role of roles) {
@@ -109,9 +111,8 @@ export class DataScopeInterceptor implements NestInterceptor {
     return jsonStr ? (JSON.parse(jsonStr) as UserRoleCacheItem[]) : null
   }
 
-  /** 读取用户可见部门缓存（用户主部门 ID，AuthService.getInfo 经 UserService.getVisibleDeptIds 写入）；缺失返回 null */
+  /** 读取用户可见部门（用户主部门 ID，直接查库不走缓存）；用户不存在返回 null */
   private async getUserDepts(userId: string): Promise<string[] | null> {
-    const jsonStr = await this.redisService.get(`${RedisConstant.ADMIN_USER_DEPTS}:${userId}`)
-    return jsonStr ? (JSON.parse(jsonStr) as string[]) : null
+    return this.userService.getVisibleDeptIds(userId)
   }
 }

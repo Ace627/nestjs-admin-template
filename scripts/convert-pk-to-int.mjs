@@ -515,7 +515,6 @@ function convertBackend() {
     ['modules/system/user/user.service.ts', 'private cleanupStaleAvatar(userId: string, oldAvatar: string | undefined | null, newAvatar: string): void', 'private cleanupStaleAvatar(userId: number, oldAvatar: string | undefined | null, newAvatar: string): void', 1],
     ['modules/system/user/user.service.ts', 'private async cleanupStaleAvatarAsync(userId: string, oldAvatar: string): Promise<void>', 'private async cleanupStaleAvatarAsync(userId: number, oldAvatar: string): Promise<void>', 1],
     ['modules/system/user/user.service.ts', 'public async getVisibleDeptIds(userId: string): Promise<string[] | null>', 'public async getVisibleDeptIds(userId: number): Promise<number[] | null>', 1],
-    ['modules/system/user/user.service.ts', 'if (jsonStr) return JSON.parse(jsonStr) as string[]', 'if (jsonStr) return JSON.parse(jsonStr) as number[]', 1],
     ['modules/system/user/user.service.ts', 'if (!userId?.trim()) return', 'if (!userId) return', 1],
     ['modules/system/user/user.service.ts', "const roleIds = importDto.roleIds.split(',').map((id) => id.trim()).filter(Boolean)", "const roleIds = importDto.roleIds.split(',').map((id) => Number(id.trim())).filter(Number.isInteger)", 1],
     ['modules/system/role/role.service.ts', 'private async clearHolderRoleCache(roleIds: string[])', 'private async clearHolderRoleCache(roleIds: number[])', 1],
@@ -532,7 +531,6 @@ function convertBackend() {
     ['modules/auth/auth.service.ts', 'private async generateTokenPair(user: { id: string; username: string })', 'private async generateTokenPair(user: { id: number; username: string })', 1],
     ['common/interceptor/data-scope.interceptor.ts', 'private async getUserDepts(userId: string): Promise<string[] | null>', 'private async getUserDepts(userId: number): Promise<number[] | null>', 1],
     ['common/interceptor/data-scope.interceptor.ts', 'let userDepts: string[] | null | undefined', 'let userDepts: number[] | null | undefined', 1],
-    ['common/interceptor/data-scope.interceptor.ts', 'return jsonStr ? (JSON.parse(jsonStr) as string[]) : null', 'return jsonStr ? (JSON.parse(jsonStr) as number[]) : null', 1],
     ['common/entities/system/file.entity.ts', '0,{uuid}', '0,1,2', 1],
   ]
 
