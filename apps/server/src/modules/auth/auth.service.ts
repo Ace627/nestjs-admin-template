@@ -78,8 +78,8 @@ export class AuthService {
     const { user, activeRoles, permissions } = await this.warmAuthCaches(userId)
     const roleCodeList = [...new Set(activeRoles.map((role) => role.roleCode))]
 
-    // 2. 剔除敏感字段后返回
-    const safeUser: Record<string, unknown> = { ...user }
+    // 2. 剔除敏感字段后返回（展开后需保留实体 toJSON 的时间格式化，直接展开实体丢失原型链会输出 ISO 时间）
+    const safeUser: Record<string, unknown> = { ...user.toJSON() }
     delete safeUser.password
     delete safeUser.deleteTime
     delete safeUser.roles

@@ -292,10 +292,11 @@ export class UserService {
     queryBuilder.addSelect('user.gender')
     queryBuilder.addSelect('user.avatar')
     queryBuilder.addSelect('user.createTime')
+    queryBuilder.addSelect('user.updateTime')
     queryBuilder.addSelect('role.roleName')
     const user = await queryBuilder.getOne()
     if (!user) throw new BusinessException(`该用户不存在`)
-    const { roles, ...profile } = user
+    const { roles, ...profile } = user.toJSON()
     return { ...profile, roleGroup: roles.map((role) => role.roleName) }
   }
 
