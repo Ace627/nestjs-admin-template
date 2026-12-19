@@ -149,6 +149,6 @@ node scripts/build-server-image.mjs   # 产物 dist/nest-admin-template-server.t
 
 ## 7. 存量约定与存档位
 
-- 详细规范在 `.codebuddy/skills/`：`vue-best-practices`（Vue 规范）、`request-best-practices`（请求层）、`apipost-doc-sync`（接口文档同步）、`dev-expert`（通用工程流程）。涉及对应主题先加载 skill，本文件与其冲突时以本文件为准。
+- 详细规范在 `.codebuddy/skills/`：`vue-best-practices`（Vue 规范）、`request-best-practices`（请求层）、`apipost-doc-sync`（接口文档同步）、`changelog-generator`（更新日志生成）、`dev-expert`（通用工程流程）。涉及对应主题先加载 skill，本文件与其冲突时以本文件为准。
 - 项目记忆只写 `.codebuddy/memory/`（含 `MEMORY.md` 索引），按日期迭代；本文件条款变化时同步更新，不在旧条款后追加互相矛盾的新要求。
 - 文档与代码要保持单一信息源：需要展开说明的细节放 skill 或文档里用路径引用，不要整段复制进本文件。

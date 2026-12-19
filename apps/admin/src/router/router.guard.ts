@@ -1,8 +1,8 @@
 import { router } from '.'
-import { splitBlankRoutes } from './router.helper'
 import { RouterConstant } from './router.constant'
 import { getAccessToken, toBoolean } from '@/utils'
-import type { RouteLocationNormalized } from 'vue-router'
+import { isBlankLayoutRoute, splitBlankRoutes } from './router.helper'
+import type { RouteLocationNormalized, NavigationFailure } from 'vue-router'
 
 const whiteList = RouterConstant.PATH_WHITE_LIST // 白名单路由：无需登录即可访问
 
@@ -47,6 +47,9 @@ export async function globalRouterBeforeGuard(to: RouteLocationNormalized, from:
   }
 }
 
-export async function globalRouterAfterGuard() {
+export async function globalRouterAfterGuard(to: RouteLocationNormalized, _from: RouteLocationNormalized, failure?: NavigationFailure | void) {
   NProgress.done()
+  // 如果这次导航失败了，就直接结束函数，不执行后面的布局标记
+  if (failure) return
+  document.documentElement.dataset.layout = isBlankLayoutRoute(to.matched) ? 'blank' : 'layout'
 }

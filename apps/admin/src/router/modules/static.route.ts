@@ -8,6 +8,7 @@ export const STATIC_ROUTE_LIST: RouteRecordRaw[] = [
     path: '',
     component: Layout,
     redirect: RouterConstant.HOME_PAGE_URL,
+    meta: { layout: 'layout' },
     children: [{ name: RouterConstant.HOME_PAGE_NAME, path: 'dashboard', component: () => import('@/views/dashboard/index.vue'), meta: { title: '首页', icon: 'Home', affix: true } }],
   },
 
@@ -21,13 +22,13 @@ export const STATIC_ROUTE_LIST: RouteRecordRaw[] = [
   {
     path: '/user/profile',
     component: Layout,
-    meta: { hidden: true },
+    meta: { hidden: true, layout: 'layout' },
     children: [{ path: '', component: () => import('@/views/system/user/profile/index.vue'), name: 'Profile', meta: { title: '个人中心', icon: 'User' } }],
   },
   {
     path: '/monitor/job/log',
     component: Layout,
-    meta: { hidden: true },
+    meta: { hidden: true, layout: 'layout' },
     children: [{ path: '', name: 'Joblog', component: () => import('@/views/monitor/job/log.vue'), meta: { title: '调度日志', icon: 'Log', activeMenu: '/monitor/job' } }],
   },
 
@@ -35,7 +36,7 @@ export const STATIC_ROUTE_LIST: RouteRecordRaw[] = [
     path: RouterConstant.REDIRECT_PAGE_URL,
     name: RouterConstant.REDIRECT_PAGE_NAME,
     component: Layout,
-    meta: { hidden: true },
+    meta: { hidden: true, layout: 'layout' },
     children: [{ path: '/redirect/:path(.*)', component: () => import('@/views/core/redirect.vue') }],
   },
 

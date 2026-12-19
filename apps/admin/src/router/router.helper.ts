@@ -2,8 +2,8 @@ import { isExternal } from '@/utils'
 import type { Menu } from '@/types'
 import { camelCase, upperFirst } from 'lodash-es'
 import type { Component, DefineComponent } from 'vue'
-import type { RouteRecordRaw } from 'vue-router'
 import IframeView from '@/views/core/iframe/index.vue'
+import type { RouteLocationMatched, RouteRecordRaw } from 'vue-router'
 
 /** 根节点 parentId 约定值 */
 const ROOT_PARENT_ID = '0'
@@ -17,6 +17,11 @@ const LAYOUT_BLANK = '0'
 
 /** 预收集全部视图组件的懒加载器（vue3 动态路由不能用字符串拼接 import，必须先收集再按 key 匹配） */
 const views = import.meta.glob(['@/views/**/*.vue', '!@/views/core/iframe/**'])
+
+/** 当前路由是否为无布局页（匹配链中没有任何 record 使用 Layout 布局） */
+export function isBlankLayoutRoute(matched: RouteLocationMatched[]): boolean {
+  return !matched.some((record) => record.meta.layout === 'layout')
+}
 
 /**
  * 斜杠路径转大驼峰（system/user/index → SystemUser）
