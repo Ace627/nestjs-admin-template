@@ -26,7 +26,8 @@
         <DictTag v-if="row.status === '0'" :options="sys_normal_disable" :value="row.status" class="ml-6px" />
       </template>
       <template #deptSort="{ row }">
-        <el-input-number v-permissions="['system:dept:update']" v-model="row.deptSort" controls-position="right" :min="0" size="small" style="width: 72px" @change="handleSortChange(row)" />
+        <el-input-number v-if="hasSortUpdatePermission" v-model="row.deptSort" controls-position="right" :min="0" size="small" style="width: 72px" @change="handleSortChange(row)" />
+        <span v-else>{{ row.deptSort }}</span>
       </template>
       <template #status="{ row }">
         <DictTag :options="sys_normal_disable" :value="row.status" />
@@ -51,6 +52,8 @@ import type { Dept, ProSearchItem, ProTableColumn } from '@/types'
 
 const deptDialogRef = useTemplateRef('deptDialogRef')
 const list = ref<Dept.DeptItem[]>([])
+const userStore = useUserStore()
+const hasSortUpdatePermission = computed(() => userStore.permissions.includes('system:dept:update'))
 const loading = ref(false)
 /** 树表默认是否展开（default-expand-all 仅首次渲染生效，需销毁重建表格） */
 const isExpandAll = ref(false)

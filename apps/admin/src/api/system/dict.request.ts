@@ -46,6 +46,11 @@ export class DictRequest {
     return request.put('/system/dict/data/update', data)
   }
 
+  /** 批量保存字典数据排序（空数组时后端校验拒绝，成功后后端重建涉及类型的字典缓存） */
+  static updateDataSort(data: Dict.SortItem[]): Promise<string> {
+    return request.put('/system/dict/data/update/sort', data)
+  }
+
   /** 查询字典数据分页列表 */
   static findDataList(params: Dict.DataQuery): PaginationResult<Dict.DataItem> {
     return request.get('/system/dict/data/list', { params })

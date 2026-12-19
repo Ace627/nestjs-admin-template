@@ -77,6 +77,7 @@ interface DeleteQueryBuilder {
 
 interface TransactionManagerStub {
   delete: (entity: unknown, criteria: unknown) => Promise<{ affected: number }>
+  update: (entity: unknown, id: string, partial: Record<string, unknown>) => Promise<{ affected: number }>
   createQueryBuilder: () => DeleteQueryBuilder
 }
 
@@ -91,6 +92,7 @@ function createFixture(options: FixtureOptions) {
   const roles = options.roles
   const deletedEntities: unknown[] = []
   const deletedTables: string[] = []
+  const updatedRecords: { entity: unknown; id: string; partial: Record<string, unknown> }[] = []
 
   const createDeleteQueryBuilder = (): DeleteQueryBuilder => {
     const builder: DeleteQueryBuilder = {
@@ -108,6 +110,10 @@ function createFixture(options: FixtureOptions) {
   const transactionManager: TransactionManagerStub = {
     delete: vi.fn((entity: unknown) => {
       deletedEntities.push(entity)
+      return Promise.resolve({ affected: 1 })
+    }),
+    update: vi.fn((entity: unknown, id: string, partial: Record<string, unknown>) => {
+      updatedRecords.push({ entity, id, partial })
       return Promise.resolve({ affected: 1 })
     }),
     createQueryBuilder: createDeleteQueryBuilder,
@@ -141,7 +147,7 @@ function createFixture(options: FixtureOptions) {
     dataSource as unknown as DataSource,
   )
 
-  return { service, store, roles, roleRepository, transaction, deletedEntities, deletedTables }
+  return { service, store, roles, roleRepository, transaction, deletedEntities, deletedTables, updatedRecords }
 }
 
 function createRole(overrides: Partial<RoleEntity>): RoleEntity {
@@ -156,6 +162,46 @@ function createRole(overrides: Partial<RoleEntity>): RoleEntity {
     ...overrides,
   } as unknown as RoleEntity
 }
+
+describe('RoleService.updateSort 批量排序', () => {
+  it('空数组直接拒绝，不开启事务', async () => {
+    const fixture = createFixture({ roles: [] })
+
+    await expect(fixture.service.updateSort([])).rejects.toThrow('未检测到排序修改')
+    expect(fixture.transaction).not.toHaveBeenCalled()
+  })
+
+  it('存在不存在的角色时整体拒绝，不开启事务', async () => {
+    const role = createRole({ id: 'role-exists' })
+    const fixture = createFixture({ roles: [role] })
+
+    await expect(
+      fixture.service.updateSort([
+        { id: role.id, roleSort: 2 },
+        { id: 'role-missing', roleSort: 3 },
+      ]),
+    ).rejects.toThrow('角色不存在')
+    expect(fixture.transaction).not.toHaveBeenCalled()
+  })
+
+  it('同一事务内逐条更新角色排序', async () => {
+    const firstRole = createRole({ id: 'role-first', roleSort: 1 })
+    const secondRole = createRole({ id: 'role-second', roleSort: 2 })
+    const fixture = createFixture({ roles: [firstRole, secondRole] })
+
+    await expect(
+      fixture.service.updateSort([
+        { id: firstRole.id, roleSort: 5 },
+        { id: secondRole.id, roleSort: 6 },
+      ]),
+    ).resolves.toBe('排序成功')
+    expect(fixture.transaction).toHaveBeenCalledTimes(1)
+    expect(fixture.updatedRecords).toEqual([
+      { entity: RoleEntity, id: firstRole.id, partial: { roleSort: 5 } },
+      { entity: RoleEntity, id: secondRole.id, partial: { roleSort: 6 } },
+    ])
+  })
+})
 
 describe('RoleService.delete 已分配用户校验', () => {
   it('角色已分配给用户时拒绝删除，提示角色名与用户数', async () => {

@@ -48,3 +48,9 @@ export interface DataQuery {
 
 export type TypeForm = Partial<TypeItem>
 export type DataForm = Partial<DataItem>
+
+/** 排序保存项 */
+export interface SortItem {
+  id: string
+  dictSort: number
+}

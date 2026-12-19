@@ -36,6 +36,16 @@ export class UpdateRoleDto extends PartialType(CreateRoleDto) {
   id: string
 }
 
+export class UpdateRoleSortItemDto {
+  @IsNotEmpty({ message: '参数 $property 不能为空' })
+  @IsString()
+  id: string
+
+  @Type(() => Number)
+  @IsInt({ message: '角色排序必须是整数' })
+  roleSort: number
+}
+
 export class QueryRoleDto extends PaginationDto {
   @IsOptionalCustom()
   @IsString()

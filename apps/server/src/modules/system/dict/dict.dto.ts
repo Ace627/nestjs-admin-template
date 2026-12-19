@@ -1,5 +1,5 @@
 import { IsOptionalCustom, PaginationDto } from '@/common'
-import { Exclude } from 'class-transformer'
+import { Exclude, Type } from 'class-transformer'
 import { PartialType } from '@nestjs/mapped-types'
 import { IsInt, IsNotEmpty, IsOptional, Length, Matches } from 'class-validator'
 
@@ -78,6 +78,15 @@ export class UpdateDictDataDto extends PartialType(CreateDictDataDto) {
   /** 数据行归属类型不允许变更，避免产生孤儿数据 */
   @Exclude()
   dictType: string
+}
+
+export class UpdateDictDataSortItemDto {
+  @IsNotEmpty({ message: '参数 $property 不能为空' })
+  id: string
+
+  @Type(() => Number)
+  @IsInt({ message: '字典排序必须是整数' })
+  dictSort: number
 }
 
 export class QueryDictDataDto extends PaginationDto {

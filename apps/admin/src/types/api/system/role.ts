@@ -25,6 +25,12 @@ export interface RoleQuery {
 
 export type RoleForm = Partial<RoleItem>
 
+/** 排序保存项 */
+export interface SortItem {
+  id: string
+  roleSort: number
+}
+
 /** 角色数据范围及自定义部门 ID 组（GET /system/role/dataScope 返回） */
 export interface RoleDataScope {
   /** 数据范围档位（1 全部 2 自定义 3 本部门 4 本部门及以下 5 仅本人） */

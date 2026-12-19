@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm'
 import { RedisService } from '@/shared/redis.service'
-import { Equal, FindOptionsWhere, In, Like, Not, Repository } from 'typeorm'
-import { CreateDictDataDto, QueryDictDataDto, UpdateDictDataDto } from './dict.dto'
+import { DataSource, Equal, FindOptionsWhere, In, Like, Not, Repository } from 'typeorm'
+import { CreateDictDataDto, QueryDictDataDto, UpdateDictDataDto, UpdateDictDataSortItemDto } from './dict.dto'
 import { BusinessException, CommonConstant, DictDataEntity, DictTypeEntity, RedisConstant } from '@/common'
 
 @Injectable()
@@ -11,6 +11,7 @@ export class DictDataService {
     private readonly redisService: RedisService,
     @InjectRepository(DictDataEntity) private readonly dictDataRepository: Repository<DictDataEntity>,
     @InjectRepository(DictTypeEntity) private readonly dictTypeRepository: Repository<DictTypeEntity>,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
   /** 字典缓存 Key：system:dict:{dictType} */
@@ -111,6 +112,22 @@ export class DictDataService {
     await this.dictDataRepository.save(entity)
     await this.refreshDictCache(entity.dictType)
     return '更新成功'
+  }
+
+  /** 批量保存字典数据排序（事务内逐条更新，任一失败整体回滚；提交后重建涉及类型的字典缓存） */
+  public async updateSort(items: UpdateDictDataSortItemDto[]): Promise<string> {
+    if (!items.length) throw new BusinessException('未检测到排序修改')
+    const ids = items.map((item) => item.id)
+    const targets = await this.dictDataRepository.findBy({ id: In(ids) })
+    if (targets.length !== new Set(ids).size) throw new BusinessException('字典数据不存在')
+    await this.dataSource.transaction(async (manager) => {
+      for (const { id, dictSort } of items) {
+        await manager.update(DictDataEntity, id, { dictSort })
+      }
+    })
+    const types = [...new Set(targets.map((item) => item.dictType))]
+    await Promise.all(types.map((type) => this.refreshDictCache(type)))
+    return '排序成功'
   }
 
   /** 查询字典数据分页列表 */

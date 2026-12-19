@@ -6,7 +6,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm'
 import { DataSource, Equal, FindOptionsWhere, In, Like, Not, Repository } from 'typeorm'
 import { BusinessException, CommonConstant, ConfigConstant, DataScopeType, RedisConstant, RoleDeptEntity, RoleEntity, RbacConstant } from '@/common'
 import { ConfigService } from '@nestjs/config'
-import { AuthRolePermissionDto, ChangeRoleStatusDto, CreateRoleDto, QueryRoleDto, UpdateRoleDataScopeDto, UpdateRoleDto } from './role.dto'
+import { AuthRolePermissionDto, ChangeRoleStatusDto, CreateRoleDto, QueryRoleDto, UpdateRoleDataScopeDto, UpdateRoleDto, UpdateRoleSortItemDto } from './role.dto'
 
 @Injectable()
 export class RoleService {
@@ -52,6 +52,20 @@ export class RoleService {
     await this.roleRepository.save(record)
     if (statusChanged || codeChanged) await this.clearHolderRoleCache([id])
     return '修改成功'
+  }
+
+  /** 批量保存角色排序（事务内逐条更新，任一失败整体回滚） */
+  public async updateSort(items: UpdateRoleSortItemDto[]): Promise<string> {
+    if (!items.length) throw new BusinessException('未检测到排序修改')
+    const ids = items.map((item) => item.id)
+    const targets = await this.roleRepository.findBy({ id: In(ids) })
+    if (targets.length !== new Set(ids).size) throw new BusinessException('角色不存在')
+    await this.dataSource.transaction(async (manager) => {
+      for (const { id, roleSort } of items) {
+        await manager.update(RoleEntity, id, { roleSort })
+      }
+    })
+    return '排序成功'
   }
 
   /** 批量删除角色（系统管理员角色禁止删除；已分配用户的角色禁止删除） */

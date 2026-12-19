@@ -63,6 +63,7 @@ schema `required: [code, message, requestId, data, timestamp, duration]`；examp
 | DELETE /system/config/cache | null（reloadCache 为 Promise<void>，清空重建后无返回值） |
 | GET /monitor/online/count | number |
 | GET /monitor/online/list records | `{ userId, ip, location, username, loginTime, browser, os, uuid }` |
+| GET /monitor/online/detail | Redis 在线记录 `{ userId, ip, location, username, loginTime, browser, os, uuid, userAgent, refreshTime(nullable) }` + 补充 `{ realname, deptName, roleNames[], isCurrentSession, lastActiveTime }` |
 | GET /auth/getInfo | `{ user（剔除 password/deleteTime/roles）, roles[], permissions[] }` |
 | GET /auth/getRoutes | 菜单实体扁平数组（无 children，前端建树） |
 | GET /system/user/profile | `{ nickname, phone, email, age, gender, avatar, createTime, roleGroup[] }` |
@@ -77,7 +78,8 @@ schema `required: [code, message, requestId, data, timestamp, duration]`；examp
 | POST /auth/refreshToken | `{ accessToken, refreshToken, expiresIn }`；refreshToken 每次刷新轮换，旧值立即作废，body 仅 `refreshToken` 一项 |
 | POST /system/user/importTemplate | xlsx 流（`@SkipTransform`，raw200 口径不套 envelope），文件名「用户导入模板.xlsx」 |
 | POST /system/user/importData | multipart 字段 `file/updateSupport('true'\|'false')/deptId/roleIds(逗号拼接)`，返回文案 `导入成功：新增 N 条、更新 M 条` |
-| PUT /system/dept/update/sort、/system/menu/update/sort | 请求体为数组 `[{ id, deptSort }]` / `[{ id, menuSort }]`，返回「排序成功」，事务内任一失败整体回滚 |
+| PUT /system/dept/update/sort、/system/menu/update/sort、/system/role/update/sort、/system/dict/data/update/sort | 请求体为数组 `[{ id, deptSort }]` / `[{ id, menuSort }]` / `[{ id, roleSort }]` / `[{ id, dictSort }]`，返回「排序成功」，事务内任一失败整体回滚（字典数据排序提交后重建涉及类型的字典缓存） |
+| PUT /system/file/update | body `{ id, fileName }` → 「修改成功」；仅改展示名，禁改扩展名（抛「不允许修改文件扩展名」），物理文件与 MIME 不变 |
 | PUT /system/file/move | body `{ ids(逗号拼接), targetParentId }` → 「移动成功」；禁移入自身或子目录，目录级联平移子孙 ancestors |
 | GET /system/file/list | 分页 records 混含目录（fileHash/filePath/fileSize/fileExt/mimeType 均为 null）与文件 |
 | GET /system/file/download | 二进制流（attachment 保留原始文件名），同导出接口 raw200 口径 |
@@ -95,4 +97,4 @@ schema `required: [code, message, requestId, data, timestamp, duration]`；examp
 - job run = 「执行一次成功」，changeStatus = 「状态修改成功」
 - 清空类 = 「清空成功」，删除类 = 「删除成功」
 - 在线强退 = 「强退成功」，上传分片 = 「分片上传成功」、合并 = 「文件合并成功」、清理 = 「分片目录已成功清理」
-- 排序（dept/menu update/sort）= 「排序成功」，文件移动 = 「移动成功」，用户导入 = 「导入成功：新增 N 条、更新 M 条」
+- 排序（dept/menu/role/dict data update/sort）= 「排序成功」，文件移动 = 「移动成功」，用户导入 = 「导入成功：新增 N 条、更新 M 条」

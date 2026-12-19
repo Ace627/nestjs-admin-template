@@ -7,6 +7,9 @@
         <el-button v-permissions="['system:role:create']" plain type="primary" @click="handleCreate">
           <template #icon><SvgIcon name="Plus" /></template><span>新增</span>
         </el-button>
+        <el-button v-permissions="['system:role:update']" plain type="warning" :disabled="!hasSortChanges" :loading="savingSort" @click="handleSaveSort">
+          <template #icon><SvgIcon name="Sort" /></template><span>保存排序</span>
+        </el-button>
         <el-button v-permissions="['system:role:delete']" plain type="danger" @click="handleDelete()" :disabled="!isMultiple">
           <template #icon><SvgIcon name="Delete" /></template><span>批量删除</span>
         </el-button>
@@ -15,9 +18,21 @@
     </div>
 
     <ProTable ref="tableRef" v-loading="loading" :data="list" :columns="columns" :hidden-column-keys="hiddenColumnKeys" @selection-change="handleSelectionChange">
+      <template #roleSort="{ row }">
+        <el-input-number v-if="hasSortUpdatePermission" v-model="row.roleSort" controls-position="right" :min="1" :max="999" size="small" style="width: 72px" @change="handleSortChange(row)" />
+        <span v-else>{{ row.roleSort }}</span>
+      </template>
       <template #status="{ row }">
         <template v-if="row.roleCode !== 'admin' && ['0', '1'].includes(row.status)">
-          <el-switch v-permissions="['system:role:update']" v-model="row.status" size="small" inline-prompt active-value="1" inactive-value="0" @click="handleChangeStatus(row)" />
+          <el-switch
+            v-permissions="['system:role:update']"
+            v-model="row.status"
+            size="small"
+            inline-prompt
+            active-value="1"
+            inactive-value="0"
+            :before-change="() => handleChangeStatus(row)"
+          />
         </template>
       </template>
       <template #action="{ row }">
@@ -50,6 +65,8 @@ import DataScopeDialog from './components/DataScopeDialog.vue'
 import type { Role, ProSearchItem, ProTableColumn } from '@/types'
 
 const list = ref<Role.RoleItem[]>([])
+const userStore = useUserStore()
+const hasSortUpdatePermission = computed(() => userStore.permissions.includes('system:role:update'))
 const multipleSelection = ref<Role.RoleItem[]>([])
 const total = ref(0)
 const loading = ref(true)
@@ -67,6 +84,11 @@ const hiddenColumnKeys = ref<string[]>([])
 
 const { sys_normal_disable } = useDict('sys_normal_disable')
 
+/** 排序变更集合（id -> 最新值，保存成功后清空） */
+const sortChanges = ref<Record<string, number>>({})
+const hasSortChanges = computed(() => Object.keys(sortChanges.value).length > 0)
+const savingSort = ref(false)
+
 const items: ProSearchItem[] = [
   { type: 'input', prop: 'roleCode', label: '角色编码' },
   { type: 'input', prop: 'roleName', label: '角色名称' },
@@ -77,7 +99,7 @@ const columns: ProTableColumn<Role.RoleItem>[] = [
   { align: 'center', type: 'index', label: '序号', width: 64 },
   { align: 'center', prop: 'roleCode', label: '角色编码', showOverflowTooltip: true, minWidth: 100 },
   { align: 'center', prop: 'roleName', label: '角色名称', showOverflowTooltip: true, minWidth: 110 },
-  { align: 'center', prop: 'roleSort', label: '排序', width: 72 },
+  { align: 'center', label: '排序', slot: 'roleSort', width: 110, printFormatter: (row) => String(row.roleSort ?? '') },
   { align: 'center', label: '状态', slot: 'status', width: 80, printFormatter: (row) => sys_normal_disable.value.find((item) => item.dictValue === String(row.status))?.dictLabel ?? String(row.status ?? '') },
   { align: 'center', prop: 'remark', label: '备注', showOverflowTooltip: true, minWidth: 120 },
   { align: 'center', prop: 'createTime', label: '创建时间', minWidth: 170 },
@@ -133,23 +155,46 @@ function handleDataScope(row: Role.RoleItem) {
   dataScopeDialogRef.value?.open(row)
 }
 
-/** 切换角色状态（取消或失败时回滚开关） */
-async function handleChangeStatus(row: Role.RoleItem) {
-  // @click 先于 change 派发，此时 v-model 可能尚未翻转，显式计算目标值，不依赖切换时序
+/** 记录行排序变更（v-model 已直接改写 row.roleSort，此处仅登记待保存项） */
+function handleSortChange(row: Role.RoleItem) {
+  sortChanges.value[row.id] = row.roleSort
+}
+
+async function handleSaveSort() {
+  const sortItems = Object.entries(sortChanges.value).map(([id, roleSort]) => ({ id, roleSort }))
+  if (!sortItems.length) return TipModal.msgWarning('未检测到排序修改')
+  try {
+    savingSort.value = true
+    const message = await RoleRequest.updateSort(sortItems)
+    sortChanges.value = {}
+    await getList()
+    TipModal.msgSuccess(message || '排序成功')
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : String(error)
+    console.log('handleSaveSort errMsg: ', errMsg)
+    return Promise.reject(error)
+  } finally {
+    savingSort.value = false
+  }
+}
+
+/** 切换角色状态（before-change 返回 true 才翻转开关，取消或失败保持原状态） */
+async function handleChangeStatus(row: Role.RoleItem): Promise<boolean> {
   const targetStatus = row.status === '1' ? '0' : '1'
   const actionText = targetStatus === '1' ? '启用' : '停用'
   try {
     const { cancel } = await TipModal.confirm(`确认要${actionText}「${row.roleName}」角色吗？`)
-    if (cancel) throw new Error('cancel')
+    if (cancel) {
+      TipModal.msg('操作取消')
+      return false
+    }
     await RoleRequest.changeStatus({ id: row.id, status: targetStatus })
-    row.status = targetStatus
     TipModal.msgSuccess(`${actionText}成功`)
+    return true
   } catch (error: unknown) {
-    row.status = targetStatus === '1' ? '0' : '1' // 回滚（含组件自动翻转与接口失败两种情况）
-    if (error instanceof Error && error.message === 'cancel') return TipModal.msg('操作取消')
     const errMsg = error instanceof Error ? error.message : String(error)
     console.log('handleChangeStatus errMsg: ', errMsg)
-    return Promise.reject(error)
+    return false
   }
 }
 

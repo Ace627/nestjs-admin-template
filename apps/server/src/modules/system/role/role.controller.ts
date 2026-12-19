@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, ParseArrayPipe, Post, Put, Query } from '@nestjs/common'
 import { BusinessException, BusinessType, Operlog, PaginationPipe, RequirePermissions } from '@/common'
 import { RoleService } from './role.service'
-import { AuthRolePermissionDto, ChangeRoleStatusDto, CreateRoleDto, QueryRoleDto, UpdateRoleDataScopeDto, UpdateRoleDto } from './role.dto'
+import { AuthRolePermissionDto, ChangeRoleStatusDto, CreateRoleDto, QueryRoleDto, UpdateRoleDataScopeDto, UpdateRoleDto, UpdateRoleSortItemDto } from './role.dto'
 
 @Controller('system/role')
 export class RoleController {
@@ -37,6 +37,14 @@ export class RoleController {
   @Operlog({ title: '角色管理', businessType: BusinessType.UPDATE })
   changeStatus(@Body() changeDto: ChangeRoleStatusDto) {
     return this.roleService.changeStatus(changeDto)
+  }
+
+  /** 批量保存角色排序 */
+  @Put('update/sort')
+  @RequirePermissions(['system:role:update'])
+  @Operlog({ title: '角色管理', businessType: BusinessType.UPDATE })
+  updateSort(@Body(new ParseArrayPipe({ items: UpdateRoleSortItemDto, whitelist: true })) items: UpdateRoleSortItemDto[]) {
+    return this.roleService.updateSort(items)
   }
 
   /** 授权角色菜单权限 */

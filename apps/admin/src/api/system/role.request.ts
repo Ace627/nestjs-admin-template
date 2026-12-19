@@ -22,6 +22,11 @@ export class RoleRequest {
     return request.put('/system/role/changeStatus', data)
   }
 
+  /** 批量保存角色排序（空数组时后端校验拒绝） */
+  static updateSort(data: Role.SortItem[]): Promise<string> {
+    return request.put('/system/role/update/sort', data)
+  }
+
   /** 查询角色分页列表 */
   static findList(params: Role.RoleQuery): PaginationResult<Role.RoleItem> {
     return request.get('/system/role/list', { params })

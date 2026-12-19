@@ -26,7 +26,8 @@
         <el-tag :type="resolveMenuTypeTag(row).type">{{ resolveMenuTypeTag(row).label }}</el-tag>
       </template>
       <template #menuSort="{ row }">
-        <el-input-number v-permissions="['system:menu:update']" v-model="row.menuSort" controls-position="right" :min="0" size="small" style="width: 72px" @change="handleSortChange(row)" />
+        <el-input-number v-if="hasSortUpdatePermission" v-model="row.menuSort" controls-position="right" :min="0" size="small" style="width: 72px" @change="handleSortChange(row)" />
+        <span v-else>{{ row.menuSort }}</span>
       </template>
       <template #visible="{ row }">
         <DictTag v-if="row.menuType !== 'F'" :options="sys_menu_visible" :value="row.visible" />
@@ -54,6 +55,8 @@ import type { Menu, ProSearchItem, ProTableColumn } from '@/types'
 
 const menuDialogRef = useTemplateRef('menuDialogRef')
 const list = ref<Menu.MenuItem[]>([])
+const userStore = useUserStore()
+const hasSortUpdatePermission = computed(() => userStore.permissions.includes('system:menu:update'))
 const loading = ref(false)
 /** 树表默认是否展开（default-expand-all 仅首次渲染生效，需销毁重建表格） */
 const isExpandAll = ref(false)

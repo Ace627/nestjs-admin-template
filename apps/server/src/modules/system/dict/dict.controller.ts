@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, ParseArrayPipe, Post, Put, Query } from 
 import { BusinessType, Operlog, PaginationPipe, RequirePermissions } from '@/common'
 import { DictTypeService } from './dict-type.service'
 import { DictDataService } from './dict-data.service'
-import { CreateDictDataDto, CreateDictTypeDto, QueryDictDataDto, QueryDictTypeDto, UpdateDictDataDto, UpdateDictTypeDto } from './dict.dto'
+import { CreateDictDataDto, CreateDictTypeDto, QueryDictDataDto, QueryDictTypeDto, UpdateDictDataDto, UpdateDictDataSortItemDto, UpdateDictTypeDto } from './dict.dto'
 
 @Controller('system/dict')
 export class DictController {
@@ -75,6 +75,14 @@ export class DictController {
   @Operlog({ title: '字典数据', businessType: BusinessType.UPDATE })
   updateData(@Body() updateDto: UpdateDictDataDto) {
     return this.dictDataService.update(updateDto)
+  }
+
+  /** 批量保存字典数据排序 */
+  @Put('data/update/sort')
+  @RequirePermissions(['system:dict:update'])
+  @Operlog({ title: '字典数据', businessType: BusinessType.UPDATE })
+  updateDataSort(@Body(new ParseArrayPipe({ items: UpdateDictDataSortItemDto, whitelist: true })) items: UpdateDictDataSortItemDto[]) {
+    return this.dictDataService.updateSort(items)
   }
 
   /** 字典数据分页列表 */

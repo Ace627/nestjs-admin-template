@@ -22,7 +22,15 @@
       <template #status="{ row }">
         <!-- 仅对合法状态渲染开关：status 非法时 el-switch 挂载即警告并自动 emit 一次 change -->
         <template v-if="['0', '1'].includes(row.status)">
-          <el-switch v-permissions="['monitor:job:update']" v-model="row.status" size="small" inline-prompt active-value="1" inactive-value="0" @click="handleChangeStatus(row)" />
+          <el-switch
+            v-permissions="['monitor:job:update']"
+            v-model="row.status"
+            size="small"
+            inline-prompt
+            active-value="1"
+            inactive-value="0"
+            :before-change="() => handleChangeStatus(row)"
+          />
         </template>
         <span v-else>-</span>
       </template>
@@ -141,23 +149,23 @@ function handleEdit(row: Job.Item) {
   jobDialogRef.value?.open(row)
 }
 
-/** 切换任务状态（取消或失败时回滚开关） */
-async function handleChangeStatus(row: Job.Item) {
-  // @click 先于 change 派发，此时 v-model 可能尚未翻转，显式计算目标值，不依赖切换时序
+/** 切换任务状态（before-change 返回 true 才翻转开关，取消或失败保持原状态） */
+async function handleChangeStatus(row: Job.Item): Promise<boolean> {
   const targetStatus = row.status === '1' ? '0' : '1'
   const actionText = targetStatus === '1' ? '启动' : '停用'
   try {
     const { cancel } = await TipModal.confirm(`确认要${actionText}「${row.jobName}」任务吗？`)
-    if (cancel) throw new Error('cancel')
+    if (cancel) {
+      TipModal.msg('操作取消')
+      return false
+    }
     await JobRequest.changeStatus({ id: row.id, status: targetStatus })
-    row.status = targetStatus
     TipModal.msgSuccess(`${actionText}成功`)
+    return true
   } catch (error: unknown) {
-    row.status = targetStatus === '1' ? '0' : '1' // 回滚（含组件自动翻转与接口失败两种情况）
-    if (error instanceof Error && error.message === 'cancel') return TipModal.msg('操作取消')
     const errMsg = error instanceof Error ? error.message : String(error)
     console.log('handleChangeStatus errMsg: ', errMsg)
-    return Promise.reject(error)
+    return false
   }
 }
 

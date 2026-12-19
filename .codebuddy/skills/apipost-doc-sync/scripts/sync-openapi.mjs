@@ -366,7 +366,7 @@ const defs = [
     data: str('导入成功：新增 2 条、更新 0 条', '导入结果文案（含新增/更新条数）'), example: '导入成功：新增 2 条、更新 0 条',
   },
 
-  /* ----------------------------- 角色管理（system/role，11 端点） ----------------------------- */
+  /* ----------------------------- 角色管理（system/role，12 端点） ----------------------------- */
   {
     path: '/system/role/create', method: 'post', tag: '角色管理', sort: 1000, summary: '创建角色',
     body: jsonBody({ roleCode: 'common', roleName: '普通角色', roleSort: 1, status: '1', remark: '' }),
@@ -386,6 +386,12 @@ const defs = [
     path: '/system/role/changeStatus', method: 'put', tag: '角色管理', sort: 4000, summary: '修改角色状态',
     body: jsonBody({ id: '1967a8c5-63e4-4c2c-9902-2c7c32e365b3', status: '0' }),
     data: str('状态修改成功'), example: '状态修改成功',
+  },
+  {
+    path: '/system/role/update/sort', method: 'put', tag: '角色管理', sort: 4500, summary: '批量保存角色排序',
+    desc: '请求体为数组，事务内逐条更新排序，任一失败整体回滚',
+    body: jsonBody([{ id: '1967a8c5-63e4-4c2c-9902-2c7c32e365b3', roleSort: 2 }]),
+    data: str('排序成功'), example: '排序成功',
   },
   {
     path: '/system/role/authPermission', method: 'post', tag: '角色管理', sort: 5000, summary: '授权角色菜单权限',
@@ -507,7 +513,7 @@ const defs = [
     data: str('删除成功'), example: '删除成功',
   },
 
-  /* ----------------------------- 字典管理（system/dict，12 端点） ----------------------------- */
+  /* ----------------------------- 字典管理（system/dict，13 端点） ----------------------------- */
   {
     path: '/system/dict/type/create', method: 'post', tag: '字典管理', sort: 1000, summary: '新增字典类型',
     body: jsonBody({ dictName: '用户性别', dictType: 'sys_user_sex', status: '1', remark: '用户性别列表' }),
@@ -549,6 +555,12 @@ const defs = [
     path: '/system/dict/data/update', method: 'put', tag: '字典管理', sort: 8000, summary: '编辑字典数据',
     body: jsonBody({ id: '9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d', dictLabel: '男性', dictValue: '1', dictSort: 1, listClass: 'primary', status: '1', remark: '' }),
     data: str('更新成功'), example: '更新成功',
+  },
+  {
+    path: '/system/dict/data/update/sort', method: 'put', tag: '字典管理', sort: 8500, summary: '批量保存字典排序',
+    desc: '请求体为数组，事务内逐条更新排序，任一失败整体回滚；完成后重建涉及类型的字典缓存',
+    body: jsonBody([{ id: '9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d', dictSort: 2 }]),
+    data: str('排序成功'), example: '排序成功',
   },
   {
     path: '/system/dict/data/list', method: 'get', tag: '字典管理', sort: 9000, summary: '字典数据分页列表',
@@ -618,7 +630,7 @@ const defs = [
     data: nul(), example: null,
   },
 
-  /* ----------------------------- 文件管理（system/file，11 端点） ----------------------------- */
+  /* ----------------------------- 文件管理（system/file，13 端点） ----------------------------- */
   {
     path: '/system/file/tree', method: 'get', tag: '文件管理', sort: 1000, summary: '目录树', desc: '仅目录、未删除',
     data: arr(obj({
@@ -654,6 +666,12 @@ const defs = [
   {
     path: '/system/file/folder/update', method: 'put', tag: '文件管理', sort: 4000, summary: '重命名目录',
     body: jsonBody({ id: '5f1e2a10-6f10-4c10-8a10-1e2f3a4b5c01', fileName: '设计资料2026' }),
+    data: str('修改成功'), example: '修改成功',
+  },
+  {
+    path: '/system/file/update', method: 'put', tag: '文件管理', sort: 4200, summary: '重命名文件',
+    desc: '仅改展示名，禁止修改文件扩展名，物理文件与 MIME 类型保持不变',
+    body: jsonBody({ id: '8d1e6a90-3f2b-4c1d-9e8f-0a1b2c3d4e5f', fileName: '设计图2026.pdf' }),
     data: str('修改成功'), example: '修改成功',
   },
   {
@@ -754,7 +772,7 @@ const defs = [
     data: str('清空成功'), example: '清空成功',
   },
 
-  /* ----------------------------- 在线用户（monitor/online，3 端点） ----------------------------- */
+  /* ----------------------------- 在线用户（monitor/online，4 端点） ----------------------------- */
   {
     path: '/monitor/online/list', method: 'get', tag: '在线用户', sort: 1000, summary: '分页列表查询',
     params: [...pageParams(), q('username', '用户账号'), q('location', '登录地点'), q('ip', '登录IP')],
@@ -764,6 +782,23 @@ const defs = [
   {
     path: '/monitor/online/count', method: 'get', tag: '在线用户', sort: 2000, summary: '查询在线用户数量',
     data: int(1, '在线用户数量'), example: 1,
+  },
+  {
+    path: '/monitor/online/detail', method: 'get', tag: '在线用户', sort: 2500, summary: '在线会话详情',
+    desc: '实时查库补全用户姓名/部门/角色；会话时间线取 Redis 记录，最后活跃时间按在线键剩余 TTL 反推',
+    params: [qReq('userId', '用户 ID', '866b0232-507b-42a4-bdc1-47fc4a83616a'), qReq('uuid', '会话 UUID', '30e0bf90-24fb-4700-9690-06c6df38c44b')],
+    data: obj({
+      userId: str('866b0232-507b-42a4-bdc1-47fc4a83616a'), ip: str('127.0.0.1'), location: str('内网'), username: str('admin'), loginTime: str('2026-09-15 09:30:00'),
+      browser: str('Chrome 130'), os: str('Windows 10'), uuid: str('30e0bf90-24fb-4700-9690-06c6df38c44b'), userAgent: str('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36'),
+      refreshTime: { type: 'string', nullable: true, example: '2026-09-15 09:45:00', description: '最近续签时间（本次会话未续签过则为 null）' },
+      realname: str('管理员', '真实姓名（未填写时为 -）'), deptName: str('研发部门', '所属部门名称（未分配部门时为 -）'),
+      roleNames: arr(str('超级管理员'), '正常状态角色名称组'), isCurrentSession: bool(true, '是否当前登录会话'), lastActiveTime: str('2026-09-15 09:35:00', '最后活跃时间'),
+    }),
+    example: {
+      userId: '866b0232-507b-42a4-bdc1-47fc4a83616a', ip: '127.0.0.1', location: '内网', username: 'admin', loginTime: '2026-09-15 09:30:00',
+      browser: 'Chrome 130', os: 'Windows 10', uuid: '30e0bf90-24fb-4700-9690-06c6df38c44b', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36',
+      refreshTime: '2026-09-15 09:45:00', realname: '管理员', deptName: '研发部门', roleNames: ['超级管理员'], isCurrentSession: true, lastActiveTime: '2026-09-15 09:35:00',
+    },
   },
   {
     path: '/monitor/online/forceLogout', method: 'delete', tag: '在线用户', sort: 3000, summary: '强制退出登录', desc: '清除与该用户相关的所有 Redis 缓存',
